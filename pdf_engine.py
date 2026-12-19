@@ -110,18 +110,18 @@ def _platform_font_config() -> tuple[list[str], list[str], list[str], list[str],
 
     # Linux / other POSIX
     font_dirs = [
+        "/usr/share/fonts/truetype/wqy",
         "/usr/share/fonts/opentype/noto",
         "/usr/share/fonts/truetype/noto",
-        "/usr/share/fonts/truetype/wqy",
         "/usr/share/fonts/truetype/liberation",
         "/usr/share/fonts/truetype/dejavu",
         "/usr/share/fonts",
     ]
-    sans_candidates = ["NotoSansCJK-Regular.ttc", "wqy-zenhei.ttc", "LiberationSans-Regular.ttf", "DejaVuSans.ttf"]
-    serif_candidates = ["NotoSerifCJK-Regular.ttc", "LiberationSerif-Regular.ttf", "DejaVuSerif.ttf"]
+    sans_candidates = ["wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc", "LiberationSans-Regular.ttf", "DejaVuSans.ttf"]
+    serif_candidates = ["wqy-zenhei.ttc", "NotoSerifCJK-Regular.ttc", "LiberationSerif-Regular.ttf", "DejaVuSerif.ttf"]
     pil_paths = [
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     ]
     edit_files = {
@@ -143,8 +143,8 @@ def _platform_font_config() -> tuple[list[str], list[str], list[str], list[str],
             (False, True): ["/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf"],
             (True, True): ["/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf"],
         },
-        "cjk_sans": ["/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"],
-        "cjk_serif": ["/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"],
+        "cjk_sans": ["/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"],
+        "cjk_serif": ["/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"],
     }
     return font_dirs, sans_candidates, serif_candidates, pil_paths, edit_files
 
