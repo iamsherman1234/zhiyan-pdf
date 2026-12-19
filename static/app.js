@@ -18,6 +18,7 @@
     tool: "edit-text",
     shapeKind: "rect",
     showBoxes: true,
+    fieldsOpen: window.innerWidth >= 1024,
     drawerOpen: false,
     overlays: {}, // { [page_id]: Array<OverlayItem> }
     localUndo: [],
@@ -53,10 +54,17 @@
 
   const $ = (id) => document.getElementById(id);
   const el = {
+    appRoot: $("app"),
     pagePager: $("pagePager"),
     btnPrevPage: $("btnPrevPage"),
     btnNextPage: $("btnNextPage"),
     pagerText: $("pagerText"),
+    btnToggleFields: $("btnToggleFields"),
+    topFieldsCount: $("topFieldsCount"),
+    btnCloseFields: $("btnCloseFields"),
+    fieldsSidebar: $("fieldsSidebar"),
+    drawerBackdrop: $("drawerBackdrop"),
+    btnCloseDrawer: $("btnCloseDrawer"),
     importDropdown: $("importDropdown"),
     btnImportTrigger: $("btnImportTrigger"),
     importMenu: $("importMenu"),
@@ -274,17 +282,47 @@
     }
   }
 
+  function syncPanelsLayout() {
+    const hasDoc = state.doc.has_doc;
+    const isOverlayMode = window.innerWidth < 1024;
+    if (el.appRoot) {
+      el.appRoot.classList.toggle("no-doc", !hasDoc);
+    }
+    if (el.btnToggleFields) {
+      el.btnToggleFields.hidden = !hasDoc;
+      el.btnToggleFields.classList.toggle("active", hasDoc && state.fieldsOpen);
+    }
+    if (el.fieldsSidebar) {
+      el.fieldsSidebar.hidden = !hasDoc || !state.fieldsOpen;
+    }
+    if (el.rightDrawer) {
+      el.rightDrawer.hidden = !state.drawerOpen;
+    }
+    if (el.btnToggleDrawer) {
+      el.btnToggleDrawer.classList.toggle("active", state.drawerOpen);
+    }
+    if (el.drawerBackdrop) {
+      const showBackdrop = isOverlayMode && ((hasDoc && state.fieldsOpen) || state.drawerOpen);
+      el.drawerBackdrop.hidden = !showBackdrop;
+    }
+  }
+
   function applyDocState(docInfo, keepPage = true, preloadedFields = null) {
+    const wasHasDoc = state.doc.has_doc;
     state.doc = docInfo;
     if (!docInfo.has_doc || docInfo.page_count === 0) {
       state.currentPage = 0;
       state.fields = [];
+      state.drawerOpen = false;
       el.emptyDropzone.hidden = false;
       el.pageScroll.hidden = true;
       renderFieldsSidebar();
     } else {
       el.emptyDropzone.hidden = true;
       el.pageScroll.hidden = false;
+      if (!wasHasDoc) {
+        state.fieldsOpen = window.innerWidth >= 1024;
+      }
       if (!keepPage || state.currentPage >= docInfo.page_count) {
         state.currentPage = Math.max(0, Math.min(state.currentPage, docInfo.page_count - 1));
       }
@@ -299,6 +337,7 @@
     }
 
     state.renderVersion += 1;
+    syncPanelsLayout();
     updateHeaderMeta();
     updateToolbarButtons();
     if (state.drawerOpen) {
@@ -581,6 +620,9 @@
   function renderFieldsSidebar() {
     const total = state.fields.length;
     el.fieldsCountPill.textContent = `${total} field${total === 1 ? "" : "s"}`;
+    if (el.topFieldsCount) {
+      el.topFieldsCount.textContent = String(total);
+    }
 
     if (!state.doc.has_doc) {
       el.fieldsList.innerHTML =
@@ -2481,8 +2523,10 @@
   function fitCanvasWidth() {
     const pg = currentPageObj();
     if (!pg) return;
-    const avail = Math.max(360, el.canvasStage.clientWidth - 96);
-    state.zoom = Math.max(0.45, Math.min(2.0, avail / pg.width));
+    const stageW = el.canvasStage.clientWidth || window.innerWidth;
+    const pad = stageW < 640 ? 24 : 72;
+    const avail = Math.max(220, stageW - pad);
+    state.zoom = Math.max(0.3, Math.min(2.0, avail / pg.width));
     renderCurrentPage(state.fields);
   }
 
@@ -2764,33 +2808,43 @@
   };
 
   // Event Bindings
+  function closeDropdowns() {
+    el.importDropdown.classList.remove("open");
+    el.exportImageDropdown.classList.remove("open");
+    el.btnImportTrigger.setAttribute("aria-expanded", "false");
+    el.btnExportImgTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  function positionDropdown(trigger, menu, dropdown) {
+    const wasOpen = dropdown.classList.contains("open");
+    closeDropdowns();
+    if (wasOpen) return;
+    dropdown.classList.add("open");
+    trigger.setAttribute("aria-expanded", "true");
+    const r = trigger.getBoundingClientRect();
+    const menuW = Math.max(menu.offsetWidth || 268, 240);
+    menu.style.top = `${Math.round(r.bottom + 6)}px`;
+    menu.style.left = `${Math.round(Math.max(8, Math.min(window.innerWidth - menuW - 8, r.left)))}px`;
+  }
+
   el.btnImportTrigger.onclick = (e) => {
     e.stopPropagation();
-    el.exportImageDropdown.classList.remove("open");
-    const r = el.btnImportTrigger.getBoundingClientRect();
-    el.importMenu.style.left = `${Math.max(8, Math.min(window.innerWidth - 252, r.left))}px`;
-    el.importDropdown.classList.toggle("open");
+    positionDropdown(el.btnImportTrigger, el.importMenu, el.importDropdown);
   };
   el.btnExportImgTrigger.onclick = (e) => {
     e.stopPropagation();
-    el.importDropdown.classList.remove("open");
-    const r = el.btnExportImgTrigger.getBoundingClientRect();
-    el.exportImgMenu.style.left = `${Math.max(8, Math.min(window.innerWidth - 248, r.left))}px`;
-    el.exportImageDropdown.classList.toggle("open");
+    positionDropdown(el.btnExportImgTrigger, el.exportImgMenu, el.exportImageDropdown);
   };
-  document.addEventListener("click", () => {
-    el.importDropdown.classList.remove("open");
-    el.exportImageDropdown.classList.remove("open");
-  });
-  el.exportImgMenu.querySelectorAll("button").forEach((btn) => {
+  document.addEventListener("click", closeDropdowns);
+  el.exportImgMenu.querySelectorAll("button[data-export-img]").forEach((btn) => {
     btn.onclick = () => {
-      el.exportImageDropdown.classList.remove("open");
+      closeDropdowns();
       exportImage(btn.dataset.exportImg || "png");
     };
   });
-  el.importMenu.querySelectorAll("button").forEach((btn) => {
+  el.importMenu.querySelectorAll("button[data-import-mode]").forEach((btn) => {
     btn.onclick = () => {
-      el.importDropdown.classList.remove("open");
+      closeDropdowns();
       const m = btn.dataset.importMode;
       if (m === "open") el.fileInputOpen.click();
       else if (m === "insert") el.fileInputInsert.click();
@@ -2807,19 +2861,65 @@
 
   el.btnPrevPage.onclick = () => goToPage(state.currentPage - 1);
   el.btnNextPage.onclick = () => goToPage(state.currentPage + 1);
-  el.btnImportJson.onclick = () => el.fileInputJson.click();
-  el.btnExportJson.onclick = exportJsonData;
+  el.btnImportJson.onclick = () => {
+    closeDropdowns();
+    el.fileInputJson.click();
+  };
+  el.btnExportJson.onclick = () => {
+    closeDropdowns();
+    exportJsonData();
+  };
   el.chkShowBoxes.onchange = () => {
     state.showBoxes = el.chkShowBoxes.checked;
     el.pageWrapper.classList.toggle("show-boxes", state.showBoxes);
   };
+  if (el.btnToggleFields) {
+    el.btnToggleFields.onclick = () => {
+      if (!state.doc.has_doc) return;
+      state.fieldsOpen = !state.fieldsOpen;
+      if (state.fieldsOpen && window.innerWidth < 1024) {
+        state.drawerOpen = false;
+      }
+      syncPanelsLayout();
+    };
+  }
+  if (el.btnCloseFields) {
+    el.btnCloseFields.onclick = () => {
+      state.fieldsOpen = false;
+      syncPanelsLayout();
+    };
+  }
+  if (el.btnCloseDrawer) {
+    el.btnCloseDrawer.onclick = () => {
+      state.drawerOpen = false;
+      syncPanelsLayout();
+    };
+  }
+  if (el.drawerBackdrop) {
+    el.drawerBackdrop.onclick = () => {
+      state.fieldsOpen = false;
+      state.drawerOpen = false;
+      syncPanelsLayout();
+    };
+  }
   el.btnToggleDrawer.onclick = () => {
     state.drawerOpen = !state.drawerOpen;
-    el.rightDrawer.hidden = !state.drawerOpen;
+    if (state.drawerOpen && window.innerWidth < 1024) {
+      state.fieldsOpen = false;
+    }
+    syncPanelsLayout();
     if (state.drawerOpen && state.doc.has_doc) {
       renderThumbnails();
     }
   };
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      closeDropdowns();
+      syncPanelsLayout();
+    }, 100);
+  });
   el.btnResetPage.onclick = async () => {
     if (!state.doc.has_doc) return;
     try {
@@ -3186,11 +3286,15 @@
 
   async function init() {
     loadSavedSignatures();
+    syncPanelsLayout();
     renderInspector();
     renderFieldsSidebar();
     try {
       const res = await apiJson("/api/doc/info");
       applyDocState(res.doc, false);
+      if (res.doc?.has_doc && window.innerWidth < 1024) {
+        fitCanvasWidth();
+      }
     } catch {
       updateToolbarButtons();
     }

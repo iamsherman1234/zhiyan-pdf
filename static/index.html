@@ -7,89 +7,194 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- Top Dark Action Bar -->
+  <div id="app" class="app-shell no-doc">
+    <!-- Top Studio Action Bar -->
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand" title="Zhiyan PDF Local Workbench">
-          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
-            <line x1="8" y1="13" x2="16" y2="13" />
-            <line x1="8" y1="17" x2="13" y2="17" />
+            <rect x="8" y="12" width="8" height="3.2" rx="1" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" />
+            <line x1="8" y1="18" x2="13" y2="18" />
           </svg>
           <span class="brand-name">Zhiyan PDF</span>
         </div>
 
-        <div class="page-pager" id="pagePager" hidden>
-          <button type="button" class="pager-btn" id="btnPrevPage" title="Previous page">‹</button>
-          <span class="pager-text" id="pagerText">1 / 1</span>
-          <button type="button" class="pager-btn" id="btnNextPage" title="Next page">›</button>
-        </div>
+        <button type="button" class="btn btn-dark" id="btnToggleFields" title="Toggle editable fields sidebar" hidden>
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+          <span class="btn-label-opt">Fields</span>
+          <span class="top-count-pill" id="topFieldsCount">0</span>
+        </button>
 
         <div class="dropdown" id="importDropdown">
-          <button type="button" class="btn btn-dark" id="btnImportTrigger">Import ▾</button>
-          <div class="dropdown-menu" id="importMenu">
-            <button type="button" data-import-mode="open">Open Document (PDF / MD / HTML / TXT / Image)</button>
-            <button type="button" data-import-mode="insert">Append Pages to End</button>
-            <button type="button" data-import-mode="new-blank">New Blank A4 Document</button>
-            <button type="button" data-import-mode="image-overlay">Insert Image Overlay on Current Page</button>
+          <button type="button" class="btn btn-dark" id="btnImportTrigger" aria-haspopup="menu" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span class="btn-label-sm">Import</span>
+            <svg class="ui-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="importMenu" role="menu">
+            <button type="button" data-import-mode="open" role="menuitem">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Open Document (PDF / MD / HTML / TXT / Image)</span>
+            </button>
+            <button type="button" data-import-mode="insert" role="menuitem">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+              <span>Append Pages to End</span>
+            </button>
+            <button type="button" data-import-mode="new-blank" role="menuitem">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+              <span>New Blank A4 Document</span>
+            </button>
+            <button type="button" data-import-mode="image-overlay" role="menuitem">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Insert Image Overlay on Current Page</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" id="btnImportJson" disabled role="menuitem" title="Batch fill fields from a JSON file">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Batch Fill from JSON…</span>
+            </button>
           </div>
         </div>
 
-        <button type="button" class="btn btn-dark" id="btnImportJson" disabled title="Batch fill fields from a JSON file">Import JSON</button>
-        <button type="button" class="btn btn-dark" id="btnExportJson" disabled title="Export detected field structure as JSON">Export JSON</button>
+        <div class="page-pager" id="pagePager" hidden>
+          <button type="button" class="pager-btn" id="btnPrevPage" title="Previous page" aria-label="Previous page">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="pager-text" id="pagerText">1 / 1</span>
+          <button type="button" class="pager-btn" id="btnNextPage" title="Next page" aria-label="Next page">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="topbar-right">
+        <div class="toolbar-group" role="group" aria-label="History">
+          <button type="button" class="icon-btn" id="btnUndo" title="Undo (Cmd/Ctrl+Z)" aria-label="Undo" disabled>
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnRedo" title="Redo (Cmd/Ctrl+Shift+Z)" aria-label="Redo" disabled>
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+        </div>
+
+        <div class="toolbar-group zoom-control" role="group" aria-label="Zoom">
+          <button type="button" class="icon-btn zoom-step-btn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button type="button" class="icon-btn zoom-step-btn" id="btnZoomIn" title="Zoom in" aria-label="Zoom in">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="btn-mini" id="btnZoomFit" title="Fit page to width">Fit</button>
+        </div>
+
         <label class="toggle-chip" title="Show or hide coral dashed editable field outlines">
           <input type="checkbox" id="chkShowBoxes" checked />
-          <span>Show Boxes</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-dasharray="3 2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+          </svg>
+          <span class="btn-label-opt">Boxes</span>
         </label>
 
-        <div class="btn-group">
-          <button type="button" class="icon-btn" id="btnUndo" title="Undo (Cmd/Ctrl+Z)" disabled>↶</button>
-          <button type="button" class="icon-btn" id="btnRedo" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷</button>
-        </div>
+        <button type="button" class="btn btn-dark" id="btnResetPage" disabled title="Restore all text on this page to its original state">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          <span class="btn-label-opt">Reset</span>
+        </button>
 
-        <div class="zoom-control">
-          <button type="button" class="icon-btn" id="btnZoomOut" title="Zoom out">−</button>
-          <span class="zoom-label" id="zoomLabel">100%</span>
-          <button type="button" class="icon-btn" id="btnZoomIn" title="Zoom in">+</button>
-          <button type="button" class="btn-mini" id="btnZoomFit" title="Fit to width">Fit</button>
-        </div>
+        <button type="button" class="btn btn-dark" id="btnToggleDrawer" title="Toggle page management, watermark, signature &amp; annotation tools">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+          <span class="btn-label-opt">Tools</span>
+        </button>
 
-        <button type="button" class="btn btn-dark" id="btnToggleDrawer" title="Toggle page management, watermark, signature &amp; annotation tools">Pages &amp; Tools</button>
-        <button type="button" class="btn btn-dark" id="btnResetPage" disabled title="Restore all text on this page to its original state">Reset Page</button>
         <div class="dropdown" id="exportImageDropdown">
-          <button type="button" class="btn btn-dark" id="btnExportImgTrigger" disabled title="Export current page as high-res PNG or JPG">Export Image ▾</button>
-          <div class="dropdown-menu" id="exportImgMenu">
-            <button type="button" data-export-img="png">Export Current Page as PNG</button>
-            <button type="button" data-export-img="jpg">Export Current Page as JPG</button>
+          <button type="button" class="btn btn-dark" id="btnExportImgTrigger" disabled title="Export current page as PNG/JPG or fields as JSON" aria-haspopup="menu" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span class="btn-label-opt">Export</span>
+            <svg class="ui-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="exportImgMenu" role="menu">
+            <button type="button" data-export-img="png" role="menuitem">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Export Current Page as PNG</span>
+            </button>
+            <button type="button" data-export-img="jpg" role="menuitem">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Export Current Page as JPG</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" id="btnExportJson" disabled role="menuitem" title="Export detected field structure as JSON">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Export Fields as JSON</span>
+            </button>
           </div>
         </div>
-        <button type="button" class="btn btn-coral" id="btnExportPdf" disabled>Export PDF</button>
+
+        <button type="button" class="btn btn-coral" id="btnExportPdf" disabled>
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span class="btn-label-export">Export PDF</span>
+        </button>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <div class="workspace">
+      <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
       <!-- Left Sidebar: Editable Fields List (Synced Bidirectionally) -->
-      <aside class="fields-sidebar">
+      <aside class="fields-sidebar" id="fieldsSidebar">
         <div class="fields-head">
           <div class="fields-title-row">
-            <h2>Editable Fields</h2>
-            <span class="count-pill" id="fieldsCountPill">0 fields</span>
+            <div class="fields-title-group">
+              <h2>Editable Fields</h2>
+              <span class="count-pill" id="fieldsCountPill">0 fields</span>
+            </div>
+            <button type="button" class="panel-close-btn" id="btnCloseFields" title="Hide fields panel" aria-label="Hide fields panel">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </div>
           <p class="fields-sub">
-            Edit text and numbers like an Excel sheet: click any box on the page or edit directly below with automatic column alignment and offline OCR.
+            Click any box on the page or edit directly below with automatic column alignment and offline OCR.
           </p>
-          <input
-            type="text"
-            id="fieldFilterInput"
-            class="field-filter-input"
-            placeholder="Search field label, ID, or value…"
-          />
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              id="fieldFilterInput"
+              class="field-filter-input"
+              placeholder="Search field label, ID, or value…"
+            />
+          </div>
         </div>
 
         <div class="fields-list" id="fieldsList">
@@ -101,14 +206,16 @@
       <main class="canvas-stage" id="canvasStage">
         <div class="stage-infobar">
           <div id="stageHintBar" class="stage-hint-bar">
-            <span>Excel-style editing: <strong>Click any box</strong> to edit · <code>Enter</code> to apply · <code>Tab</code> for next cell · Drop <code>PDF / JPG / PNG</code></span>
+            <span class="stage-hint-text"><strong>Click any box</strong> to edit · <code>Enter</code> apply · <code>Tab</code> next · <code>Alt+drag</code> snap &amp; move</span>
             <span class="stage-meta" id="stageDocMeta">No document open</span>
           </div>
           <div id="excelFormatBar" class="excel-format-bar" hidden>
             <span class="wb-badge" id="wbFieldBadge">#1</span>
-            <button type="button" class="wb-btn" id="wbSizeDown" title="Decrease font size −0.5pt (Shift+click −2pt)">A−</button>
-            <input type="number" class="wb-num" id="wbFontSize" min="5" max="96" step="0.5" title="Font size (pt)" />
-            <button type="button" class="wb-btn" id="wbSizeUp" title="Increase font size +0.5pt (Shift+click +2pt)">A+</button>
+            <div class="wb-group">
+              <button type="button" class="wb-btn" id="wbSizeDown" title="Decrease font size −0.5pt (Shift+click −2pt)">A−</button>
+              <input type="number" class="wb-num" id="wbFontSize" min="5" max="96" step="0.5" title="Font size (pt)" />
+              <button type="button" class="wb-btn" id="wbSizeUp" title="Increase font size +0.5pt (Shift+click +2pt)">A+</button>
+            </div>
             <select class="wb-select" id="wbFontFamily" title="Font family">
               <option value="auto">Original Font</option>
               <option value="sans">Sans (Arial)</option>
@@ -117,42 +224,84 @@
               <option value="cjk_sans">CJK Sans</option>
               <option value="cjk_serif">CJK Serif</option>
             </select>
-            <button type="button" class="wb-btn" id="wbBold" title="Bold"><strong>B</strong></button>
-            <button type="button" class="wb-btn" id="wbItalic" title="Italic"><em>I</em></button>
-            <input type="color" class="wb-color" id="wbTextColor" title="Text color" />
-            <input type="color" class="wb-color" id="wbBgColor" title="Background cover color" />
+            <div class="wb-group">
+              <button type="button" class="wb-btn" id="wbBold" title="Bold"><strong>B</strong></button>
+              <button type="button" class="wb-btn" id="wbItalic" title="Italic"><em>I</em></button>
+            </div>
+            <label class="wb-color-chip" title="Text color">
+              <span>Text</span>
+              <input type="color" class="wb-color" id="wbTextColor" />
+            </label>
+            <label class="wb-color-chip" title="Background cover color">
+              <span>Fill</span>
+              <input type="color" class="wb-color" id="wbBgColor" />
+            </label>
             <select class="wb-select wb-align" id="wbAlign" title="Horizontal alignment">
               <option value="left">Left</option>
               <option value="center">Center</option>
               <option value="right">Right</option>
             </select>
-            <button type="button" class="wb-btn" id="wbMatchNeighbor" title="Copy font size, weight, and color from the nearest row">Match Row</button>
-            <div class="wb-sep"></div>
-            <button type="button" class="wb-btn ok" id="wbApply" title="Apply and auto-align (Enter)">Apply</button>
-            <button type="button" class="wb-btn" id="wbResetPos" title="Restore original field position" hidden>Reset Pos</button>
-            <button type="button" class="wb-btn del" id="wbErase" title="Erase this field">Erase</button>
-            <button type="button" class="wb-btn" id="wbCancel" title="Cancel (Esc)">Cancel</button>
+            <button type="button" class="wb-btn wb-btn-subtle" id="wbMatchNeighbor" title="Copy font size, weight, and color from the nearest row">Match Row</button>
+            <div class="wb-spacer"></div>
+            <div class="wb-actions">
+              <button type="button" class="wb-btn ok" id="wbApply" title="Apply and auto-align (Enter)">Apply</button>
+              <button type="button" class="wb-btn wb-btn-subtle" id="wbResetPos" title="Restore original field position" hidden>Reset Pos</button>
+              <button type="button" class="wb-btn del" id="wbErase" title="Erase this field">Erase</button>
+              <button type="button" class="wb-btn wb-btn-subtle" id="wbCancel" title="Cancel (Esc)">Cancel</button>
+            </div>
           </div>
         </div>
 
         <!-- Empty Dropzone -->
         <div class="empty-dropzone" id="emptyDropzone">
           <div class="drop-card">
-            <div class="drop-badge">Offline-First · Excel-Style Click Editing · Auto-Alignment + Image OCR</div>
-            <h1>Import PDF / JPG / PNG, Click &amp; Edit</h1>
+            <div class="drop-hero-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="8" y="4" width="28" height="38" rx="4" fill="#181c23" stroke="#363e4b" stroke-width="1.8" />
+                <path d="M28 4v6a2 2 0 0 0 2 2h6" stroke="#363e4b" stroke-width="1.8" />
+                <rect x="13" y="18" width="18" height="7" rx="1.8" fill="rgba(232,112,78,0.18)" stroke="#e8704e" stroke-width="1.5" stroke-dasharray="3 2" />
+                <line x1="16" y1="21.5" x2="27" y2="21.5" stroke="#f39c82" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="13" y1="30" x2="31" y2="30" stroke="#454f5e" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="13" y1="35" x2="24" y2="35" stroke="#454f5e" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="37" cy="36" r="8" fill="#e8704e" />
+                <path d="M37 32.5v7M33.5 36h7" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="drop-badge">Offline-First · Private Document Workbench</div>
+            <h1>Edit PDFs &amp; Images Right on the Page</h1>
             <p class="drop-desc">
-              Drop any PDF, JPG/PNG image, HTML, Markdown, or TXT file to get started.
-              Text and amounts auto-align by column with split decimals merged; click any field box to edit in place while preserving layout alignment.
+              Drop any PDF, screenshot, HTML, Markdown, or TXT file here to begin.
+              Detected text and currency fields align cleanly in place—click any box to edit without breaking your layout.
             </p>
-            <div class="format-tags">
-              <span>PDF</span>
-              <span>JPG / PNG / WebP (Offline OCR)</span>
-              <span>HTML / MD / TXT</span>
-              <span>JSON Batch Fill</span>
+            <div class="drop-highlights">
+              <div class="highlight-pill">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                <span>In-Place Auto-Reflow</span>
+              </div>
+              <div class="highlight-pill">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+                <span>Split-Decimal Alignment</span>
+              </div>
+              <div class="highlight-pill">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                <span>Offline OCR</span>
+              </div>
             </div>
             <div class="drop-actions">
-              <button type="button" class="btn btn-coral btn-lg" id="btnDropSelect">Choose Document</button>
-              <button type="button" class="btn btn-dark btn-lg" id="btnDropNewBlank">New Blank A4</button>
+              <button type="button" class="btn btn-coral btn-lg" id="btnDropSelect">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Choose Document</span>
+              </button>
+              <button type="button" class="btn btn-dark btn-lg" id="btnDropNewBlank">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+                <span>New Blank A4</span>
+              </button>
+            </div>
+            <div class="format-tags">
+              <span>PDF</span>
+              <span>PNG / JPG / WebP</span>
+              <span>HTML / MD / TXT</span>
+              <span>JSON Batch Fill</span>
             </div>
           </div>
         </div>
@@ -185,10 +334,15 @@
 
       <!-- Collapsible Right Drawer: Pages, Search/Split & Annotations -->
       <aside class="drawer-right" id="rightDrawer" hidden>
-        <div class="tab-bar">
-          <button type="button" class="tab-btn active" data-tab="pages">Pages</button>
-          <button type="button" class="tab-btn" data-tab="annotate">Annotate</button>
-          <button type="button" class="tab-btn" data-tab="search-split">Search &amp; Split</button>
+        <div class="drawer-header">
+          <div class="tab-bar">
+            <button type="button" class="tab-btn active" data-tab="pages">Pages</button>
+            <button type="button" class="tab-btn" data-tab="annotate">Annotate</button>
+            <button type="button" class="tab-btn" data-tab="search-split">Search</button>
+          </div>
+          <button type="button" class="panel-close-btn" id="btnCloseDrawer" title="Close tools drawer" aria-label="Close tools drawer">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         <!-- Tab 1: Pages -->
@@ -205,15 +359,42 @@
         <!-- Tab 2: Annotations & Watermark -->
         <div class="tab-content" id="tabAnnotate">
           <div class="tool-grid">
-            <button type="button" class="tool-btn active" data-tool="edit-text">Edit Text</button>
-            <button type="button" class="tool-btn" data-tool="select">Move / Select</button>
-            <button type="button" class="tool-btn" data-tool="text">Add Text</button>
-            <button type="button" class="tool-btn" data-tool="redact">Whiteout</button>
-            <button type="button" class="tool-btn" data-tool="highlight">Highlight</button>
-            <button type="button" class="tool-btn" data-tool="draw">Freehand</button>
-            <button type="button" class="tool-btn" data-tool="shape">Shapes</button>
-            <button type="button" class="tool-btn" data-tool="signature">Signature</button>
-            <button type="button" class="tool-btn" data-tool="stamp">Stamp</button>
+            <button type="button" class="tool-btn active" data-tool="edit-text">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              <span>Edit Text</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="select">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
+              <span>Select</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="text">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+              <span>Add Text</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="redact">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor" fill-opacity="0.22"/></svg>
+              <span>Whiteout</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="highlight">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+              <span>Highlight</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="draw">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              <span>Freehand</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="shape">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="10" rx="1.5"/><circle cx="16.5" cy="16.5" r="4.5"/></svg>
+              <span>Shapes</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="signature">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 19H4"/><path d="M4 15c2-4 4-8 6-8s1 6 3 6 2-3 4-3 1 2 3 2"/></svg>
+              <span>Signature</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="stamp">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14"/><path d="M6 16h12a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2V7a2 2 0 1 0-4 0v4H8a3 3 0 0 0-3 3v1a1 1 0 0 0 1 1z"/></svg>
+              <span>Stamp</span>
+            </button>
           </div>
 
           <div id="inspectorBody" class="inspector-body"></div>
@@ -288,14 +469,16 @@
     <div class="modal-dialog">
       <div class="modal-header">
         <h2>Draw Signature</h2>
-        <button type="button" class="icon-btn" id="btnCloseSigModal">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseSigModal" aria-label="Close">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="sig-controls">
-          <label>Ink Color:
+          <label>Ink Color
             <input type="color" id="sigColor" value="#111827" />
           </label>
-          <label>Stroke Width:
+          <label>Stroke Width
             <input type="range" id="sigWidth" min="1.5" max="8" step="0.5" value="3" />
           </label>
           <button type="button" class="btn btn-dark btn-sm" id="btnClearSigPad">Clear</button>
@@ -315,7 +498,9 @@
     <div class="modal-dialog modal-sm">
       <div class="modal-header">
         <h2>Add Text Watermark</h2>
-        <button type="button" class="icon-btn" id="btnCloseWmModal">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseWmModal" aria-label="Close">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <label class="field">
