@@ -28,7 +28,7 @@ class DesktopBridge:
         import webview
 
         if self._window is None:
-            raise RuntimeError("窗口未就绪")
+            raise RuntimeError("Window is not ready")
 
         dialog_const = getattr(getattr(webview, "FileDialog", None), "SAVE", None)
         if dialog_const is None:
@@ -60,7 +60,7 @@ class DesktopBridge:
             )
             save_path = self._ask_save_path(
                 raw_name,
-                ("PDF 文档 (*.pdf)", "所有文件 (*.*)"),
+                ("PDF Document (*.pdf)", "All Files (*.*)"),
             )
             if not save_path:
                 return {"ok": False, "cancelled": True}
@@ -83,7 +83,7 @@ class DesktopBridge:
             fields_data = server.SESSION.export_fields_json()
             save_path = self._ask_save_path(
                 raw_name,
-                ("JSON 数据 (*.json)", "所有文件 (*.*)"),
+                ("JSON Data (*.json)", "All Files (*.*)"),
             )
             if not save_path:
                 return {"ok": False, "cancelled": True}
@@ -112,9 +112,9 @@ class DesktopBridge:
                 overlays_by_page_id=overlays,
             )
             filter_tuple = (
-                ("JPEG 图片 (*.jpg;*.jpeg)", "所有文件 (*.*)")
+                ("JPEG Image (*.jpg;*.jpeg)", "All Files (*.*)")
                 if ext == "jpg"
-                else ("PNG 图片 (*.png)", "所有文件 (*.*)")
+                else ("PNG Image (*.png)", "All Files (*.*)")
             )
             save_path = self._ask_save_path(default_name, filter_tuple)
             if not save_path:
@@ -150,11 +150,11 @@ def run_smoke_test() -> int:
 
     try:
         st, html_bytes = req("/")
-        assert st == 200 and "纸砚 PDF".encode("utf-8") in html_bytes, "首页加载失败"
+        assert st == 200 and b"Zhiyan PDF" in html_bytes, "Failed to load index.html"
         st_js, js_bytes = req("/static/app.js")
-        assert st_js == 200 and len(js_bytes) > 1000, "app.js 加载失败"
+        assert st_js == 200 and len(js_bytes) > 1000, "Failed to load app.js"
 
-        md = "# 纸砚 PDF 自检\n\n测试中文导入与原地改字重排。\n".encode("utf-8")
+        md = "# Zhiyan PDF Self-Test\n\nTesting import and in-place auto-reflow editing.\n".encode("utf-8")
         st, imp_raw = req("/api/doc/import?filename=smoke.md&mode=open", "POST", md)
         assert st == 200 and json.loads(imp_raw)["ok"]
 
@@ -165,7 +165,7 @@ def run_smoke_test() -> int:
 
         upd_payload = json.dumps({
             "field_id": target["id"],
-            "updates": {"text": "已成功通过独立打包软件自检 2026"},
+            "updates": {"text": "Self-test reflow edit passed 2026"},
         }).encode("utf-8")
         st, u_raw = req("/api/doc/page/0/fields/update", "POST", upd_payload, {"Content-Type": "application/json"})
         assert st == 200 and json.loads(u_raw)["ok"]
@@ -175,7 +175,7 @@ def run_smoke_test() -> int:
         d = fitz.open(stream=pdf_bytes, filetype="pdf")
         txt = d[0].get_text()
         d.close()
-        assert "独立打包软件自检" in txt, f"导出 PDF 未包含修改后中文: {txt!r}"
+        assert "Self-test reflow edit passed" in txt, f"Exported PDF missing updated text: {txt!r}"
 
         # Also self-check PNG import + local OCR + image export
         import io as _io
@@ -207,7 +207,7 @@ def run_smoke_test() -> int:
         _, img_f_raw = req("/api/doc/page/0/fields")
         img_fields = json.loads(img_f_raw)["fields"]
         if sys.platform == "darwin" or shutil.which("tesseract"):
-            assert len(img_fields) >= 1 and any(f.get("is_ocr") for f in img_fields), f"OCR 未识别测试图片文字: {img_fields!r}"
+            assert len(img_fields) >= 1 and any(f.get("is_ocr") for f in img_fields), f"OCR failed to detect test image text: {img_fields!r}"
         if img_fields:
             ocr_target = img_fields[-1]
             st, u_img = req(
@@ -245,7 +245,7 @@ def main() -> int:
     bridge = DesktopBridge()
     url = f"http://127.0.0.1:{port}/"
     win = webview.create_window(
-        "纸砚 PDF · 本地工作台",
+        "Zhiyan PDF · Local Workbench",
         url=url,
         js_api=bridge,
         width=1380,

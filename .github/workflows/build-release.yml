@@ -28,7 +28,7 @@ jobs:
 
       - name: Smoke-test frozen macOS binary
         run: |
-          "./dist/纸砚PDF.app/Contents/MacOS/纸砚PDF" --smoke-test
+          "./dist/ZhiyanPDF.app/Contents/MacOS/ZhiyanPDF" --smoke-test
 
       - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v4
@@ -78,6 +78,6 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "纸砚 PDF ${{ github.ref_name }} · macOS & Windows 离线桌面版"
+          name: "Zhiyan PDF ${{ github.ref_name }} · macOS & Windows Offline Desktop"
           generate_release_notes: true
           files: release-assets/*

@@ -174,7 +174,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
     def _send_unauthorized(self) -> None:
         self._send_bytes(
             401,
-            json.dumps({"ok": False, "error": "需要访问令牌"}, ensure_ascii=False).encode("utf-8"),
+            json.dumps({"ok": False, "error": "Authentication token required"}, ensure_ascii=False).encode("utf-8"),
             "application/json; charset=utf-8",
             extra_headers={"WWW-Authenticate": 'Basic realm="Zhiyan PDF"'},
         )
@@ -231,9 +231,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         try:
             length = int(length_hdr)
         except ValueError:
-            raise ValueError("无效的 Content-Length")
+            raise ValueError("Invalid Content-Length")
         if length < 0 or length > MAX_UPLOAD_BYTES:
-            raise ValueError(f"请求体过大，最大支持 {MAX_UPLOAD_BYTES // (1024 * 1024)} MB")
+            raise ValueError(f"Request body too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)")
         return self.rfile.read(length) if length > 0 else b""
 
     def _read_json(self) -> dict[str, Any]:
@@ -243,9 +243,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         try:
             data = json.loads(raw.decode("utf-8"))
         except Exception:
-            raise ValueError("JSON 请求体格式无效")
+            raise ValueError("Invalid JSON request body")
         if not isinstance(data, dict):
-            raise ValueError("JSON 根节点必须是对象")
+            raise ValueError("JSON root must be an object")
         return data
 
     def _serve_static(self, rel_path: str) -> None:
@@ -254,10 +254,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             safe_rel = "index.html"
         full_path = os.path.abspath(os.path.join(STATIC_DIR, safe_rel))
         if not full_path.startswith(os.path.abspath(STATIC_DIR) + os.sep) and full_path != os.path.abspath(os.path.join(STATIC_DIR, "index.html")):
-            self._send_error_json(403, "禁止访问该路径")
+            self._send_error_json(403, "Access to this path is forbidden")
             return
         if not os.path.isfile(full_path):
-            self._send_error_json(404, "静态资源不存在")
+            self._send_error_json(404, "Static asset not found")
             return
         ext = os.path.splitext(full_path)[1].lower()
         ctype = MIME_MAP.get(ext) or mimetypes.guess_type(full_path)[0] or "application/octet-stream"
@@ -320,11 +320,11 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     self._send_json(200, {"ok": True, "blocks": fields, "fields": fields})
                     return
 
-            self._send_error_json(404, "接口不存在")
+            self._send_error_json(404, "Endpoint not found")
         except ValueError as e:
             self._send_error_json(400, str(e))
         except Exception as e:
-            self._send_error_json(500, f"服务器处理失败: {e}")
+            self._send_error_json(500, f"Server processing failed: {e}")
 
     def do_POST(self) -> None:
         self._pending_cookies = []
@@ -345,7 +345,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 info = session.new_blank(
                     width=float(body.get("width", 595.0)),
                     height=float(body.get("height", 842.0)),
-                    filename=str(body.get("filename", "未命名文档.pdf")),
+                    filename=str(body.get("filename", "Untitled.pdf")),
                 )
                 self._send_json(200, {"ok": True, "doc": info})
                 return
@@ -353,7 +353,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             if path == "/api/doc/import":
                 raw = self._read_body()
                 if not raw:
-                    raise ValueError("上传文件内容为空")
+                    raise ValueError("Uploaded file is empty")
                 filename = unquote(qs.get("filename", ["document.pdf"])[0])
                 mode = qs.get("mode", ["open"])[0]
                 page_size = qs.get("page_size", ["fit"])[0]
@@ -388,7 +388,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 if action == "update":
                     field_id = str(body.get("field_id", "")).strip()
                     if not field_id:
-                        raise ValueError("缺少 field_id")
+                        raise ValueError("Missing field_id")
                     updates = body.get("updates") if isinstance(body.get("updates"), dict) else body
                     res = session.update_page_field(idx, field_id, updates)
                     self._send_json(200, {"ok": True, **res})
@@ -520,11 +520,11 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 )
                 return
 
-            self._send_error_json(404, "接口不存在")
+            self._send_error_json(404, "Endpoint not found")
         except ValueError as e:
             self._send_error_json(400, str(e))
         except Exception as e:
-            self._send_error_json(500, f"服务器处理失败: {e}")
+            self._send_error_json(500, f"Server processing failed: {e}")
 
     def do_DELETE(self) -> None:
         self._pending_cookies = []
@@ -545,11 +545,11 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 info = session.delete_page(idx)
                 self._send_json(200, {"ok": True, "doc": info})
                 return
-            self._send_error_json(404, "接口不存在")
+            self._send_error_json(404, "Endpoint not found")
         except ValueError as e:
             self._send_error_json(400, str(e))
         except Exception as e:
-            self._send_error_json(500, f"服务器处理失败: {e}")
+            self._send_error_json(500, f"Server processing failed: {e}")
 
 
 def create_server(
@@ -574,7 +574,7 @@ def create_server(
             return srv, candidate
         except OSError:
             continue
-    raise RuntimeError(f"端口 {port}~{port + 10} 均被占用")
+    raise RuntimeError(f"Ports {port}-{port + 10} are all in use")
 
 
 def create_ephemeral_server(host: str = "127.0.0.1") -> tuple[WorkbenchServer, int]:
@@ -585,7 +585,7 @@ def create_ephemeral_server(host: str = "127.0.0.1") -> tuple[WorkbenchServer, i
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="纸砚 PDF 本地网页编辑工作台")
+    parser = argparse.ArgumentParser(description="Zhiyan PDF Web Workbench")
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8765")))
     parser.add_argument("--single-session", action="store_true", help="Disable per-browser session isolation")
@@ -603,11 +603,11 @@ def main() -> None:
         session_ttl=args.session_ttl,
     )
     url = f"http://{args.host}:{actual_port}"
-    print(f"纸砚 PDF 工作台已启动: {url}", flush=True)
+    print(f"Zhiyan PDF Workbench started: {url}", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\n正在关闭服务...", flush=True)
+        print("\nShutting down server...", flush=True)
         srv.shutdown()
     finally:
         srv.server_close()

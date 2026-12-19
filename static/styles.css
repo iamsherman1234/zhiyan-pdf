@@ -546,7 +546,7 @@ button {
 }
 
 .canvas-stage.drag-active::after {
-  content: "松开即可导入文档或 JSON 数据";
+  content: "Drop to import document or JSON data";
   position: absolute;
   inset: 14px;
   border: 2px dashed var(--coral);

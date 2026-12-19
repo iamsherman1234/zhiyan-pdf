@@ -474,13 +474,13 @@ def int_color_to_hex(color_int: int | None) -> str:
 def parse_page_range(range_str: str | None, total_pages: int) -> list[int]:
     """Parse 1-based page range string like '1-3, 5, 8-10' into sorted unique or ordered 0-based indices."""
     if total_pages <= 0:
-        raise ValueError("当前文档没有页面")
+        raise ValueError("The current document has no pages")
     if not range_str or not range_str.strip():
         return list(range(total_pages))
 
     result: list[int] = []
     seen: set[int] = set()
-    parts = [p.strip() for p in re.split(r"[,，\s]+", range_str.strip()) if p.strip()]
+    parts = [p.strip() for p in re.split(r"[,\uff0c\s]+", range_str.strip()) if p.strip()]
     if not parts:
         return list(range(total_pages))
 
@@ -488,11 +488,11 @@ def parse_page_range(range_str: str | None, total_pages: int) -> list[int]:
         if "-" in part:
             bounds = part.split("-", 1)
             if len(bounds) != 2 or not bounds[0].isdigit() or not bounds[1].isdigit():
-                raise ValueError(f"页码范围格式无效: {part}")
+                raise ValueError(f"Invalid page range format: {part}")
             start = int(bounds[0])
             end = int(bounds[1])
             if start < 1 or end < 1 or start > total_pages or end > total_pages:
-                raise ValueError(f"页码 {part} 超出范围（共 {total_pages} 页）")
+                raise ValueError(f"Page range {part} is out of bounds (total {total_pages} pages)")
             step = 1 if end >= start else -1
             for p in range(start, end + step, step):
                 idx = p - 1
@@ -501,10 +501,10 @@ def parse_page_range(range_str: str | None, total_pages: int) -> list[int]:
                     result.append(idx)
         else:
             if not part.isdigit():
-                raise ValueError(f"页码格式无效: {part}")
+                raise ValueError(f"Invalid page number format: {part}")
             p = int(part)
             if p < 1 or p > total_pages:
-                raise ValueError(f"页码 {p} 超出范围（共 {total_pages} 页）")
+                raise ValueError(f"Page {p} is out of bounds (total {total_pages} pages)")
             idx = p - 1
             if idx not in seen:
                 seen.add(idx)
@@ -826,7 +826,7 @@ def convert_to_pdf_bytes(data: bytes, filename: str, page_size: str = "fit") -> 
         png_bytes = png_buf.getvalue()
         iw, ih = img.size
         if iw <= 0 or ih <= 0:
-            raise ValueError("图片尺寸无效")
+            raise ValueError("Invalid image dimensions")
 
         doc = fitz.open()
         if page_size == "fit":
@@ -873,7 +873,7 @@ def convert_to_pdf_bytes(data: bytes, filename: str, page_size: str = "fit") -> 
         return _story_to_pdf_bytes(body_content)
 
     raise ValueError(
-        f"暂不支持的文件格式「{ext or '未知'}」。支持：PDF、PNG/JPG/WebP、Markdown (.md)、TXT、HTML"
+        f"Unsupported file format '{ext or 'unknown'}'. Supported: PDF, PNG/JPG/WebP, Markdown (.md), TXT, HTML"
     )
 
 
@@ -1206,9 +1206,9 @@ def _wrap_text_to_width(font: fitz.Font, text: str, fontsize: float, max_width: 
     return _wrap_text_first_and_rest(font, text, fontsize, max_width, max_width)
 
 
-_INT_PRICE_RE = re.compile(r"^[+\-\u2212\u2013]?[£$€¥￥]?\s?\d[\d,]*$")
+_INT_PRICE_RE = re.compile(r"^[+\-\u2212\u2013]?[£$€¥\uffe5]?\s?\d[\d,]*$")
 _DEC_PART_RE = re.compile(r"^\.\d{1,3}$")
-_DUAL_PRICE_SPLIT_RE = re.compile(r"^([+\-\u2212\u2013]?[£$€¥￥]?\s?\d[\d,]*)(\.\d{1,3})$")
+_DUAL_PRICE_SPLIT_RE = re.compile(r"^([+\-\u2212\u2013]?[£$€¥\uffe5]?\s?\d[\d,]*)(\.\d{1,3})$")
 
 
 def _char_height_factor(text: str) -> tuple[float, float]:
@@ -1217,7 +1217,7 @@ def _char_height_factor(text: str) -> tuple[float, float]:
         return 0.88, 0.06
     has_true_desc = any(ch in "gjpqy" for ch in text)
     has_punct_desc = any(ch in ",;()[]" for ch in text)
-    has_asc_or_cap = any(ch.isupper() or ch.isdigit() or ch in "bdfhklti!?£$€¥￥/%" for ch in text)
+    has_asc_or_cap = any(ch.isupper() or ch.isdigit() or ch in "bdfhklti!?£$€¥\uffe5/%" for ch in text)
     if has_true_desc and has_asc_or_cap:
         return 0.94, 0.21
     if has_punct_desc and has_asc_or_cap:
@@ -1718,7 +1718,7 @@ def _extract_page_fields(page: fitz.Page) -> list[dict[str, Any]]:
                             parts.append(" ")
                     parts.append(txt)
                 seg_text = "".join(parts).replace("\xa0", " ").strip()
-                seg_text = re.sub(r"^\xad(?=[£$€¥￥\s\d])", "-", seg_text)
+                seg_text = re.sub(r"^\xad(?=[£$€¥\uffe5\s\d])", "-", seg_text)
                 if not seg_text:
                     continue
 
@@ -1833,8 +1833,8 @@ def _extract_page_fields(page: fitz.Page) -> list[dict[str, Any]]:
             label = txt[:18] + ("…" if len(txt) > 18 else "")
             if idx_in_row > 0:
                 prev_txt = row[idx_in_row - 1]["text"].strip()
-                if prev_txt.endswith((":", "：")) and len(prev_txt) <= 26 and not txt.endswith((":", "：")):
-                    cleaned = prev_txt.rstrip(":：").strip()
+                if prev_txt.endswith((":", "\uff1a")) and len(prev_txt) <= 26 and not txt.endswith((":", "\uff1a")):
+                    cleaned = prev_txt.rstrip(":\uff1a").strip()
                     if cleaned:
                         label = cleaned
             it["id"] = f"f_{counter}"
@@ -1847,7 +1847,7 @@ def _extract_page_fields(page: fitz.Page) -> list[dict[str, Any]]:
 
 
 _MONEY_RE = re.compile(
-    r"^(\(?[+\-\u2212\u2013\xad]?[£$€¥￥]?\s?\d[\d,]*(\.\d+)?\)?|\.\d{1,3}|[+\-\u2212\u2013\xad]?[£$€¥￥])$"
+    r"^(\(?[+\-\u2212\u2013\xad]?[£$€¥\uffe5]?\s?\d[\d,]*(\.\d+)?\)?|\.\d{1,3}|[+\-\u2212\u2013\xad]?[£$€¥\uffe5])$"
 )
 
 
@@ -1912,9 +1912,9 @@ def _detect_field_alignments(fields: list[dict[str, Any]], page_w: float) -> Non
                 continue
             gap = right_f["bbox"][0] - cur_f["bbox"][2]
             cur_txt = cur_f["text"].strip()
-            if cur_txt.endswith((":", "：")):
+            if cur_txt.endswith((":", "\uff1a")):
                 continue
-            has_num_or_curr = bool(re.search(r"[\d£$€¥￥]", cur_txt))
+            has_num_or_curr = bool(re.search(r"[\d£$€¥\uffe5]", cur_txt))
             if gap <= max(8.0, right_f["font_size"] * 1.5) and (_MONEY_RE.match(cur_txt) or has_num_or_curr):
                 cur_f["align"] = "right"
 
@@ -2365,13 +2365,13 @@ class PDFDocumentSession:
 
     def _ensure_doc(self) -> fitz.Document:
         if self.doc is None:
-            raise ValueError("尚未导入或新建文档")
+            raise ValueError("No document is open yet")
         return self.doc
 
     def _validate_index(self, index: int) -> None:
         doc = self._ensure_doc()
         if index < 0 or index >= len(doc):
-            raise ValueError(f"页码索引超出范围: {index}")
+            raise ValueError(f"Page index out of range: {index}")
 
     def _extract_single_page_bytes(self, src_doc: fitz.Document, index: int) -> bytes:
         tmp = fitz.open()
@@ -2542,7 +2542,7 @@ class PDFDocumentSession:
             self.undo_stack.pop(0)
         self.redo_stack.clear()
 
-    def new_blank(self, width: float = 595.0, height: float = 842.0, filename: str = "未命名文档.pdf") -> dict[str, Any]:
+    def new_blank(self, width: float = 595.0, height: float = 842.0, filename: str = "Untitled.pdf") -> dict[str, Any]:
         with self.lock:
             if self.doc is not None:
                 self.doc.close()
@@ -2564,7 +2564,7 @@ class PDFDocumentSession:
         ext = os.path.splitext(filename.lower())[1] or ".pdf"
         pdf_bytes = convert_to_pdf_bytes(data, filename, page_size=page_size)
         new_doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        base_name = os.path.splitext(os.path.basename(filename))[0] or "文档"
+        base_name = os.path.splitext(os.path.basename(filename))[0] or "Document"
         with self.lock:
             if self.doc is not None:
                 self.doc.close()
@@ -2595,7 +2595,7 @@ class PDFDocumentSession:
             with self.lock:
                 if self.doc is None:
                     self.doc = fitz.open()
-                    self.filename = f"{os.path.splitext(os.path.basename(filename))[0] or '合并文档'}.pdf"
+                    self.filename = f"{os.path.splitext(os.path.basename(filename))[0] or 'Merged'}.pdf"
                     self.page_ids = []
                     self.base_pages.clear()
                     self.base_fields.clear()
@@ -2703,7 +2703,7 @@ class PDFDocumentSession:
             base_fields, _, _ = self._get_base_fields_for_page(index)
             base_match = next((f for f in base_fields if f["id"] == field_id), None)
             if base_match is None:
-                raise ValueError(f"未找到字段: {field_id}")
+                raise ValueError(f"Field not found: {field_id}")
 
             self._snapshot()
             page_ov = self.field_overrides.setdefault(pid, {})
@@ -2879,7 +2879,7 @@ class PDFDocumentSession:
 
             assert self.doc is not None
             if len(bbox) != 4:
-                raise ValueError("文本框坐标无效")
+                raise ValueError("Invalid text box coordinates")
 
             self._snapshot()
             page = self.doc[index]
@@ -2954,7 +2954,7 @@ class PDFDocumentSession:
     ) -> dict[str, Any]:
         clean = (text or "").strip()
         if not clean:
-            raise ValueError("水印文字不能为空")
+            raise ValueError("Watermark text cannot be empty")
         with self.lock:
             doc = self._ensure_doc()
             indices = parse_page_range(page_range, len(doc))
@@ -3014,7 +3014,7 @@ class PDFDocumentSession:
             self._validate_index(index)
             assert self.doc is not None
             if len(self.doc) <= 1:
-                raise ValueError("至少需要保留 1 页，不能删除最后一页")
+                raise ValueError("At least 1 page must remain; cannot delete the last page")
             self._snapshot()
             self.doc.delete_page(index)
             pid = self.page_ids.pop(index)
@@ -3042,7 +3042,7 @@ class PDFDocumentSession:
             doc = self._ensure_doc()
             total = len(doc)
             if len(new_order) != total or sorted(new_order) != list(range(total)):
-                raise ValueError("页面排序参数无效")
+                raise ValueError("Invalid page order parameter")
             if new_order == list(range(total)):
                 return self.get_info()
             self._snapshot()
@@ -3080,7 +3080,7 @@ class PDFDocumentSession:
         with self.lock:
             doc = self._ensure_doc()
             if not self.undo_stack:
-                raise ValueError("没有可撤销的操作")
+                raise ValueError("Nothing to undo")
             self.redo_stack.append(
                 (
                     doc.tobytes(garbage=1),
@@ -3102,7 +3102,7 @@ class PDFDocumentSession:
         with self.lock:
             doc = self._ensure_doc()
             if not self.redo_stack:
-                raise ValueError("没有可重做的操作")
+                raise ValueError("Nothing to redo")
             self.undo_stack.append(
                 (
                     doc.tobytes(garbage=1),

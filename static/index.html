@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>纸砚 PDF · 双向同步与自动重排编辑工作台</title>
+  <title>Zhiyan PDF · Bidirectional Sync &amp; Auto-Reflow PDF Workbench</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -11,64 +11,64 @@
     <!-- Top Dark Action Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <div class="brand" title="纸砚 PDF 本地工作台">
+        <div class="brand" title="Zhiyan PDF Local Workbench">
           <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
             <line x1="8" y1="13" x2="16" y2="13" />
             <line x1="8" y1="17" x2="13" y2="17" />
           </svg>
-          <span class="brand-name">纸砚 PDF</span>
+          <span class="brand-name">Zhiyan PDF</span>
         </div>
 
         <div class="page-pager" id="pagePager" hidden>
-          <button type="button" class="pager-btn" id="btnPrevPage" title="上一页">‹</button>
+          <button type="button" class="pager-btn" id="btnPrevPage" title="Previous page">‹</button>
           <span class="pager-text" id="pagerText">1 / 1</span>
-          <button type="button" class="pager-btn" id="btnNextPage" title="下一页">›</button>
+          <button type="button" class="pager-btn" id="btnNextPage" title="Next page">›</button>
         </div>
 
         <div class="dropdown" id="importDropdown">
-          <button type="button" class="btn btn-dark" id="btnImportTrigger">导入文档 ▾</button>
+          <button type="button" class="btn btn-dark" id="btnImportTrigger">Import ▾</button>
           <div class="dropdown-menu" id="importMenu">
-            <button type="button" data-import-mode="open">打开文档（PDF / MD / HTML / TXT / 图片）</button>
-            <button type="button" data-import-mode="insert">追加文档页到当前末尾</button>
-            <button type="button" data-import-mode="new-blank">新建空白 A4 文档</button>
-            <button type="button" data-import-mode="image-overlay">导入图片作为当前页贴图</button>
+            <button type="button" data-import-mode="open">Open Document (PDF / MD / HTML / TXT / Image)</button>
+            <button type="button" data-import-mode="insert">Append Pages to End</button>
+            <button type="button" data-import-mode="new-blank">New Blank A4 Document</button>
+            <button type="button" data-import-mode="image-overlay">Insert Image Overlay on Current Page</button>
           </div>
         </div>
 
-        <button type="button" class="btn btn-dark" id="btnImportJson" disabled title="导入 JSON 字段数据批量填表">导入 JSON 数据</button>
-        <button type="button" class="btn btn-dark" id="btnExportJson" disabled title="导出当前识别字段结构为 JSON">导出 JSON 数据</button>
+        <button type="button" class="btn btn-dark" id="btnImportJson" disabled title="Batch fill fields from a JSON file">Import JSON</button>
+        <button type="button" class="btn btn-dark" id="btnExportJson" disabled title="Export detected field structure as JSON">Export JSON</button>
       </div>
 
       <div class="topbar-right">
-        <label class="toggle-chip" title="显示或隐藏纸面珊瑚色可编辑虚线框">
+        <label class="toggle-chip" title="Show or hide coral dashed editable field outlines">
           <input type="checkbox" id="chkShowBoxes" checked />
-          <span>显示虚线框</span>
+          <span>Show Boxes</span>
         </label>
 
         <div class="btn-group">
-          <button type="button" class="icon-btn" id="btnUndo" title="撤销 (⌘Z)" disabled>↶</button>
-          <button type="button" class="icon-btn" id="btnRedo" title="重做 (⌘⇧Z)" disabled>↷</button>
+          <button type="button" class="icon-btn" id="btnUndo" title="Undo (Cmd/Ctrl+Z)" disabled>↶</button>
+          <button type="button" class="icon-btn" id="btnRedo" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷</button>
         </div>
 
         <div class="zoom-control">
-          <button type="button" class="icon-btn" id="btnZoomOut" title="缩小">−</button>
+          <button type="button" class="icon-btn" id="btnZoomOut" title="Zoom out">−</button>
           <span class="zoom-label" id="zoomLabel">100%</span>
-          <button type="button" class="icon-btn" id="btnZoomIn" title="放大">+</button>
-          <button type="button" class="btn-mini" id="btnZoomFit" title="适合宽度">适宽</button>
+          <button type="button" class="icon-btn" id="btnZoomIn" title="Zoom in">+</button>
+          <button type="button" class="btn-mini" id="btnZoomFit" title="Fit to width">Fit</button>
         </div>
 
-        <button type="button" class="btn btn-dark" id="btnToggleDrawer" title="展开页面管理、水印、签名与批注工具">页面与标注</button>
-        <button type="button" class="btn btn-dark" id="btnResetPage" disabled title="恢复本页所有文字为原始状态">重置本页</button>
+        <button type="button" class="btn btn-dark" id="btnToggleDrawer" title="Toggle page management, watermark, signature &amp; annotation tools">Pages &amp; Tools</button>
+        <button type="button" class="btn btn-dark" id="btnResetPage" disabled title="Restore all text on this page to its original state">Reset Page</button>
         <div class="dropdown" id="exportImageDropdown">
-          <button type="button" class="btn btn-dark" id="btnExportImgTrigger" disabled title="将当前页导出为高清 PNG 或 JPG 图片">导出图片 ▾</button>
+          <button type="button" class="btn btn-dark" id="btnExportImgTrigger" disabled title="Export current page as high-res PNG or JPG">Export Image ▾</button>
           <div class="dropdown-menu" id="exportImgMenu">
-            <button type="button" data-export-img="png">当前页导出为 PNG 图片</button>
-            <button type="button" data-export-img="jpg">当前页导出为 JPG 图片</button>
+            <button type="button" data-export-img="png">Export Current Page as PNG</button>
+            <button type="button" data-export-img="jpg">Export Current Page as JPG</button>
           </div>
         </div>
-        <button type="button" class="btn btn-coral" id="btnExportPdf" disabled>导出 PDF</button>
+        <button type="button" class="btn btn-coral" id="btnExportPdf" disabled>Export PDF</button>
       </div>
     </header>
 
@@ -78,22 +78,22 @@
       <aside class="fields-sidebar">
         <div class="fields-head">
           <div class="fields-title-row">
-            <h2>识别到的可编辑字段</h2>
-            <span class="count-pill" id="fieldsCountPill">0 字段</span>
+            <h2>Editable Fields</h2>
+            <span class="count-pill" id="fieldsCountPill">0 fields</span>
           </div>
           <p class="fields-sub">
-            像 Excel 单元格一样直接改数字：在右侧纸面单击任意方框或直接在下方输入即可修改，支持自动平面对齐与图片 OCR 识别。
+            Edit text and numbers like an Excel sheet: click any box on the page or edit directly below with automatic column alignment and offline OCR.
           </p>
           <input
             type="text"
             id="fieldFilterInput"
             class="field-filter-input"
-            placeholder="搜索字段名称、ID 或当前值…"
+            placeholder="Search field label, ID, or value…"
           />
         </div>
 
         <div class="fields-list" id="fieldsList">
-          <div class="fields-empty">导入文档后，系统会自动拆解每页的可编辑文字字段并列在此处。</div>
+          <div class="fields-empty">Import a document to automatically detect editable text fields on each page.</div>
         </div>
       </aside>
 
@@ -101,58 +101,58 @@
       <main class="canvas-stage" id="canvasStage">
         <div class="stage-infobar">
           <div id="stageHintBar" class="stage-hint-bar">
-            <span>像 Excel 一样操作：<strong>单击纸面框</strong>直接改数字 · <code>Enter</code> 确认 · <code>Tab</code> 跳下一格 · 支持拖入 <code>PDF / JPG / PNG</code> 识别编辑</span>
-            <span class="stage-meta" id="stageDocMeta">未打开文档</span>
+            <span>Excel-style editing: <strong>Click any box</strong> to edit · <code>Enter</code> to apply · <code>Tab</code> for next cell · Drop <code>PDF / JPG / PNG</code></span>
+            <span class="stage-meta" id="stageDocMeta">No document open</span>
           </div>
           <div id="excelFormatBar" class="excel-format-bar" hidden>
             <span class="wb-badge" id="wbFieldBadge">#1</span>
-            <button type="button" class="wb-btn" id="wbSizeDown" title="缩小字号 −0.5pt（Shift+点击 −2pt）">A−</button>
-            <input type="number" class="wb-num" id="wbFontSize" min="5" max="96" step="0.5" title="字号 (pt)" />
-            <button type="button" class="wb-btn" id="wbSizeUp" title="放大字号 +0.5pt（Shift+点击 +2pt）">A+</button>
-            <select class="wb-select" id="wbFontFamily" title="字体">
-              <option value="auto">保持原字体</option>
-              <option value="sans">无衬线 Arial</option>
-              <option value="serif">衬线 Times</option>
-              <option value="mono">等宽 Courier</option>
-              <option value="cjk_sans">华文黑体</option>
-              <option value="cjk_serif">标准全字库</option>
+            <button type="button" class="wb-btn" id="wbSizeDown" title="Decrease font size −0.5pt (Shift+click −2pt)">A−</button>
+            <input type="number" class="wb-num" id="wbFontSize" min="5" max="96" step="0.5" title="Font size (pt)" />
+            <button type="button" class="wb-btn" id="wbSizeUp" title="Increase font size +0.5pt (Shift+click +2pt)">A+</button>
+            <select class="wb-select" id="wbFontFamily" title="Font family">
+              <option value="auto">Original Font</option>
+              <option value="sans">Sans (Arial)</option>
+              <option value="serif">Serif (Times)</option>
+              <option value="mono">Mono (Courier)</option>
+              <option value="cjk_sans">CJK Sans</option>
+              <option value="cjk_serif">CJK Serif</option>
             </select>
-            <button type="button" class="wb-btn" id="wbBold" title="加粗"><strong>B</strong></button>
-            <button type="button" class="wb-btn" id="wbItalic" title="斜体"><em>I</em></button>
-            <input type="color" class="wb-color" id="wbTextColor" title="文字颜色" />
-            <input type="color" class="wb-color" id="wbBgColor" title="背景遮盖色" />
-            <select class="wb-select wb-align" id="wbAlign" title="平面对齐方式">
-              <option value="left">左对齐</option>
-              <option value="center">居中</option>
-              <option value="right">右对齐</option>
+            <button type="button" class="wb-btn" id="wbBold" title="Bold"><strong>B</strong></button>
+            <button type="button" class="wb-btn" id="wbItalic" title="Italic"><em>I</em></button>
+            <input type="color" class="wb-color" id="wbTextColor" title="Text color" />
+            <input type="color" class="wb-color" id="wbBgColor" title="Background cover color" />
+            <select class="wb-select wb-align" id="wbAlign" title="Horizontal alignment">
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
             </select>
-            <button type="button" class="wb-btn" id="wbMatchNeighbor" title="一键复制最近邻行的字号、粗细与颜色">匹配邻行</button>
+            <button type="button" class="wb-btn" id="wbMatchNeighbor" title="Copy font size, weight, and color from the nearest row">Match Row</button>
             <div class="wb-sep"></div>
-            <button type="button" class="wb-btn ok" id="wbApply" title="应用并自动对齐 (Enter)">确定</button>
-            <button type="button" class="wb-btn" id="wbResetPos" title="恢复此字段原始位置" hidden>归位</button>
-            <button type="button" class="wb-btn del" id="wbErase" title="擦除此字段">抹除</button>
-            <button type="button" class="wb-btn" id="wbCancel" title="取消 (Esc)">取消</button>
+            <button type="button" class="wb-btn ok" id="wbApply" title="Apply and auto-align (Enter)">Apply</button>
+            <button type="button" class="wb-btn" id="wbResetPos" title="Restore original field position" hidden>Reset Pos</button>
+            <button type="button" class="wb-btn del" id="wbErase" title="Erase this field">Erase</button>
+            <button type="button" class="wb-btn" id="wbCancel" title="Cancel (Esc)">Cancel</button>
           </div>
         </div>
 
         <!-- Empty Dropzone -->
         <div class="empty-dropzone" id="emptyDropzone">
           <div class="drop-card">
-            <div class="drop-badge">本地离线处理 · Excel 式单击改字 · 自动平面对齐 + 图片识别</div>
-            <h1>导入 PDF / JPG / PNG，点哪改哪</h1>
+            <div class="drop-badge">Offline-First · Excel-Style Click Editing · Auto-Alignment + Image OCR</div>
+            <h1>Import PDF / JPG / PNG, Click &amp; Edit</h1>
             <p class="drop-desc">
-              拖入任意 PDF、JPG/PNG 图片、HTML、Markdown 或 TXT 即可开始。
-              纸面所有文字/金额自动按列对齐并合并小数点；单击方框直接像 Excel 一样改数字，改完自动保持左右平面对齐。
+              Drop any PDF, JPG/PNG image, HTML, Markdown, or TXT file to get started.
+              Text and amounts auto-align by column with split decimals merged; click any field box to edit in place while preserving layout alignment.
             </p>
             <div class="format-tags">
               <span>PDF</span>
-              <span>JPG / PNG / WebP（离线 OCR）</span>
+              <span>JPG / PNG / WebP (Offline OCR)</span>
               <span>HTML / MD / TXT</span>
-              <span>JSON 批量填表</span>
+              <span>JSON Batch Fill</span>
             </div>
             <div class="drop-actions">
-              <button type="button" class="btn btn-coral btn-lg" id="btnDropSelect">选择文档导入</button>
-              <button type="button" class="btn btn-dark btn-lg" id="btnDropNewBlank">新建空白 A4</button>
+              <button type="button" class="btn btn-coral btn-lg" id="btnDropSelect">Choose Document</button>
+              <button type="button" class="btn btn-dark btn-lg" id="btnDropNewBlank">New Blank A4</button>
             </div>
           </div>
         </div>
@@ -160,7 +160,7 @@
         <!-- Active Paper Viewport -->
         <div class="page-scroll" id="pageScroll" hidden>
           <div class="page-wrapper show-boxes tool-edit-text" id="pageWrapper">
-            <img id="pageImage" class="page-image" alt="PDF 页面" draggable="false" />
+            <img id="pageImage" class="page-image" alt="PDF page" draggable="false" />
             <div id="textBlocksLayer" class="layer text-blocks-layer"></div>
             <div id="searchHighlightsLayer" class="layer search-layer"></div>
             <svg id="drawSvgLayer" class="layer draw-svg-layer"></svg>
@@ -170,9 +170,9 @@
 
             <!-- Selection Quick Action Bar -->
             <div class="selection-quick-bar" id="selectionQuickBar" hidden>
-              <button type="button" class="sqb-btn primary" id="btnSqbEdit">修改选中文字</button>
-              <button type="button" class="sqb-btn danger" id="btnSqbErase">抹除选中</button>
-              <button type="button" class="sqb-btn" id="btnSqbCopy">复制</button>
+              <button type="button" class="sqb-btn primary" id="btnSqbEdit">Edit Selection</button>
+              <button type="button" class="sqb-btn danger" id="btnSqbErase">Erase</button>
+              <button type="button" class="sqb-btn" id="btnSqbCopy">Copy</button>
             </div>
 
             <!-- In-Place Excel-Style Inline Cell Editor directly on paper -->
@@ -186,83 +186,83 @@
       <!-- Collapsible Right Drawer: Pages, Search/Split & Annotations -->
       <aside class="drawer-right" id="rightDrawer" hidden>
         <div class="tab-bar">
-          <button type="button" class="tab-btn active" data-tab="pages">页面管理</button>
-          <button type="button" class="tab-btn" data-tab="annotate">批注水印</button>
-          <button type="button" class="tab-btn" data-tab="search-split">搜索拆分</button>
+          <button type="button" class="tab-btn active" data-tab="pages">Pages</button>
+          <button type="button" class="tab-btn" data-tab="annotate">Annotate</button>
+          <button type="button" class="tab-btn" data-tab="search-split">Search &amp; Split</button>
         </div>
 
         <!-- Tab 1: Pages -->
         <div class="tab-content active" id="tabPages">
           <div class="drawer-actions-row">
-            <button type="button" class="btn btn-dark btn-sm" id="btnInsertPageDoc" disabled>+ 追加文档页</button>
-            <button type="button" class="btn btn-dark btn-sm" id="btnInsertBlank" disabled>+ 空白 A4 页</button>
+            <button type="button" class="btn btn-dark btn-sm" id="btnInsertPageDoc" disabled>+ Append File</button>
+            <button type="button" class="btn btn-dark btn-sm" id="btnInsertBlank" disabled>+ Blank A4</button>
           </div>
           <div class="thumb-list" id="thumbList">
-            <div class="empty-sidebar">暂无页面</div>
+            <div class="empty-sidebar">No pages</div>
           </div>
         </div>
 
         <!-- Tab 2: Annotations & Watermark -->
         <div class="tab-content" id="tabAnnotate">
           <div class="tool-grid">
-            <button type="button" class="tool-btn active" data-tool="edit-text">选字改字</button>
-            <button type="button" class="tool-btn" data-tool="select">移动标注</button>
-            <button type="button" class="tool-btn" data-tool="text">新增文字</button>
-            <button type="button" class="tool-btn" data-tool="redact">涂白遮罩</button>
-            <button type="button" class="tool-btn" data-tool="highlight">荧光高亮</button>
-            <button type="button" class="tool-btn" data-tool="draw">自由画笔</button>
-            <button type="button" class="tool-btn" data-tool="shape">几何图形</button>
-            <button type="button" class="tool-btn" data-tool="signature">手写签名</button>
-            <button type="button" class="tool-btn" data-tool="stamp">中文印章</button>
+            <button type="button" class="tool-btn active" data-tool="edit-text">Edit Text</button>
+            <button type="button" class="tool-btn" data-tool="select">Move / Select</button>
+            <button type="button" class="tool-btn" data-tool="text">Add Text</button>
+            <button type="button" class="tool-btn" data-tool="redact">Whiteout</button>
+            <button type="button" class="tool-btn" data-tool="highlight">Highlight</button>
+            <button type="button" class="tool-btn" data-tool="draw">Freehand</button>
+            <button type="button" class="tool-btn" data-tool="shape">Shapes</button>
+            <button type="button" class="tool-btn" data-tool="signature">Signature</button>
+            <button type="button" class="tool-btn" data-tool="stamp">Stamp</button>
           </div>
 
           <div id="inspectorBody" class="inspector-body"></div>
 
           <div class="drawer-section">
-            <button type="button" class="btn btn-dark btn-block" id="btnWatermark" disabled>添加斜向文字水印…</button>
+            <button type="button" class="btn btn-dark btn-block" id="btnWatermark" disabled>Add Diagonal Watermark…</button>
           </div>
 
           <div class="pending-commit-box" id="pendingCommitBox" hidden>
             <div class="pending-text">
-              当前有 <strong id="pendingCount">0</strong> 项未固化标注（导出时将自动合并）
+              <strong id="pendingCount">0</strong> uncommitted annotation(s) (merged automatically on export)
             </div>
-            <button type="button" class="btn btn-coral btn-sm" id="btnCommitOverlays">立即固化到 PDF</button>
+            <button type="button" class="btn btn-coral btn-sm" id="btnCommitOverlays">Flatten to PDF Now</button>
           </div>
         </div>
 
         <!-- Tab 3: Search & Split -->
         <div class="tab-content" id="tabSearchSplit">
           <section class="panel-section">
-            <h3>全文搜索</h3>
+            <h3>Full-Text Search</h3>
             <div class="search-row">
-              <input type="text" id="searchInput" placeholder="输入关键词查找…" />
-              <button type="button" class="btn btn-dark btn-sm" id="btnSearchRun">搜索</button>
+              <input type="text" id="searchInput" placeholder="Search keywords…" />
+              <button type="button" class="btn btn-dark btn-sm" id="btnSearchRun">Search</button>
             </div>
             <div id="searchSummary" class="muted-note"></div>
             <div id="searchResultsList" class="search-results"></div>
           </section>
 
           <section class="panel-section">
-            <h3>按页码拆分 / 提取导出</h3>
-            <p class="muted-note">输入页码或区间，如 <code>1-3, 5</code>，留空导出全部。</p>
+            <h3>Split / Extract Pages</h3>
+            <p class="muted-note">Enter page numbers or ranges such as <code>1-3, 5</code>. Leave empty to export all pages.</p>
             <label class="field">
-              <span>页码范围</span>
-              <input type="text" id="splitRangeInput" placeholder="例如：1-3, 5" />
+              <span>Page Range</span>
+              <input type="text" id="splitRangeInput" placeholder="e.g. 1-3, 5" />
             </label>
             <label class="field">
-              <span>导出文件名</span>
-              <input type="text" id="exportFilenameInput" placeholder="默认为当前文档名" />
+              <span>Output Filename</span>
+              <input type="text" id="exportFilenameInput" placeholder="Defaults to current filename" />
             </label>
-            <button type="button" class="btn btn-coral btn-block" id="btnSplitExport" disabled>导出选定页面为 PDF</button>
+            <button type="button" class="btn btn-coral btn-block" id="btnSplitExport" disabled>Export Selected Pages as PDF</button>
           </section>
 
           <section class="panel-section">
-            <h3>图片导入尺寸策略</h3>
+            <h3>Image Import Sizing</h3>
             <label class="field">
-              <span>页面尺寸</span>
+              <span>Page Size</span>
               <select id="importPageSize">
-                <option value="fit" selected>按原图尺寸导入（推荐，无白边）</option>
-                <option value="a4">适应 A4 标准页面（居中留白）</option>
+                <option value="fit" selected>Match original image dimensions (no margins)</option>
+                <option value="a4">Fit inside standard A4 page (centered)</option>
               </select>
             </label>
           </section>
@@ -272,7 +272,7 @@
 
     <!-- Bottom Status Bar -->
     <footer class="statusbar">
-      <span id="statusMessage">就绪 · 拖入文档即可自动识别可编辑字段并启用防重叠重排</span>
+      <span id="statusMessage">Ready · Drop a document to detect editable fields with anti-overlap reflow</span>
       <span class="status-right" id="statusPageInfo"></span>
     </footer>
   </div>
@@ -287,25 +287,25 @@
   <div class="modal-backdrop" id="signatureModal" hidden>
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2>绘制手写签名</h2>
+        <h2>Draw Signature</h2>
         <button type="button" class="icon-btn" id="btnCloseSigModal">✕</button>
       </div>
       <div class="modal-body">
         <div class="sig-controls">
-          <label>墨水颜色：
+          <label>Ink Color:
             <input type="color" id="sigColor" value="#111827" />
           </label>
-          <label>笔迹粗细：
+          <label>Stroke Width:
             <input type="range" id="sigWidth" min="1.5" max="8" step="0.5" value="3" />
           </label>
-          <button type="button" class="btn btn-dark btn-sm" id="btnClearSigPad">清空画板</button>
+          <button type="button" class="btn btn-dark btn-sm" id="btnClearSigPad">Clear</button>
         </div>
         <canvas id="sigCanvas" width="520" height="200" class="sig-canvas"></canvas>
-        <p class="muted-note">保存后签名会留在本地缓存，方便下次直接放置。</p>
+        <p class="muted-note">Saved signatures stay in your browser cache for quick reuse.</p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-dark" id="btnCancelSigModal">取消</button>
-        <button type="button" class="btn btn-coral" id="btnSavePlaceSig">保存并放置到当前页</button>
+        <button type="button" class="btn btn-dark" id="btnCancelSigModal">Cancel</button>
+        <button type="button" class="btn btn-coral" id="btnSavePlaceSig">Save &amp; Place on Page</button>
       </div>
     </div>
   </div>
@@ -314,42 +314,42 @@
   <div class="modal-backdrop" id="watermarkModal" hidden>
     <div class="modal-dialog modal-sm">
       <div class="modal-header">
-        <h2>添加文字水印</h2>
+        <h2>Add Text Watermark</h2>
         <button type="button" class="icon-btn" id="btnCloseWmModal">✕</button>
       </div>
       <div class="modal-body">
         <label class="field">
-          <span>水印文字</span>
-          <input type="text" id="wmText" value="SAMPLE / 内部资料" />
+          <span>Watermark Text</span>
+          <input type="text" id="wmText" value="SAMPLE / CONFIDENTIAL" />
         </label>
         <div class="field-row">
           <label class="field">
-            <span>字号 (pt)</span>
+            <span>Font Size (pt)</span>
             <input type="number" id="wmFontSize" min="12" max="120" value="44" />
           </label>
           <label class="field">
-            <span>旋转角度</span>
+            <span>Rotation Angle</span>
             <input type="number" id="wmAngle" min="-90" max="90" value="35" />
           </label>
         </div>
         <div class="field-row">
           <label class="field">
-            <span>颜色</span>
+            <span>Color</span>
             <input type="color" id="wmColor" value="#64748b" />
           </label>
           <label class="field">
-            <span>透明度 (<span id="wmOpacityVal">22%</span>)</span>
+            <span>Opacity (<span id="wmOpacityVal">22%</span>)</span>
             <input type="range" id="wmOpacity" min="0.06" max="0.7" step="0.02" value="0.22" />
           </label>
         </div>
         <label class="field">
-          <span>应用页码范围（留空为全文档）</span>
-          <input type="text" id="wmRange" placeholder="如：1-3, 5" />
+          <span>Page Range (leave blank for all pages)</span>
+          <input type="text" id="wmRange" placeholder="e.g. 1-3, 5" />
         </label>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-dark" id="btnCancelWmModal">取消</button>
-        <button type="button" class="btn btn-coral" id="btnApplyWatermark">应用水印</button>
+        <button type="button" class="btn btn-dark" id="btnCancelWmModal">Cancel</button>
+        <button type="button" class="btn btn-coral" id="btnApplyWatermark">Apply Watermark</button>
       </div>
     </div>
   </div>

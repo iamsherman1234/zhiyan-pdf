@@ -46,7 +46,7 @@
       shapeColor: "#e06c4e",
       shapeFill: "transparent",
       shapeWidth: 2.2,
-      stampText: "已审核",
+      stampText: "APPROVED",
       stampColor: "#dc2626",
     },
   };
@@ -227,9 +227,9 @@
 
   async function apiJson(url, options = {}) {
     const res = await fetch(url, options);
-    const data = await res.json().catch(() => ({ ok: false, error: "响应解析失败" }));
+    const data = await res.json().catch(() => ({ ok: false, error: "Failed to parse server response" }));
     if (!res.ok || !data.ok) {
-      throw new Error(data.error || `请求失败 (${res.status})`);
+      throw new Error(data.error || `Request failed (${res.status})`);
     }
     return data;
   }
@@ -263,14 +263,14 @@
 
   function updateHeaderMeta() {
     if (!state.doc.has_doc) {
-      el.stageDocMeta.textContent = "未打开文档";
+      el.stageDocMeta.textContent = "No document open";
       el.statusPageInfo.textContent = "";
       return;
     }
-    el.stageDocMeta.textContent = `当前文档: ${state.doc.filename} · 第 ${state.currentPage + 1} 页 / 共 ${state.doc.page_count} 页`;
+    el.stageDocMeta.textContent = `Document: ${state.doc.filename} · Page ${state.currentPage + 1} / ${state.doc.page_count}`;
     const pg = currentPageObj();
     if (pg) {
-      el.statusPageInfo.textContent = `第 ${state.currentPage + 1} / ${state.doc.page_count} 页 · ${Math.round(pg.width)} × ${Math.round(pg.height)} pt`;
+      el.statusPageInfo.textContent = `Page ${state.currentPage + 1} / ${state.doc.page_count} · ${Math.round(pg.width)} × ${Math.round(pg.height)} pt`;
     }
   }
 
@@ -321,7 +321,7 @@
     state.localRedo = [];
     state.selectedId = null;
     applyDocState(res.doc, true);
-    if (!silent) showToast("已将标注固化到 PDF");
+    if (!silent) showToast("Annotations flattened to PDF");
   }
 
   // Smooth page image preloading to eliminate flicker during live typing
@@ -390,9 +390,9 @@
       renderPaperFieldBoxes();
       renderFieldsSidebar();
       if (state.fields.length === 0) {
-        setStatus("当前页未检测到可选中文字层（可能是扫描件），可在「页面与标注」用遮罩+文字修改");
+        setStatus("No selectable text layer detected on this page (possibly scanned). Use Whiteout + Add Text under Pages & Tools.");
       } else {
-        setStatus(`已识别 ${state.fields.length} 个可编辑字段 · 改左栏或直接点右侧纸面，加长文字自动防重叠挪位`);
+        setStatus(`Detected ${state.fields.length} editable field${state.fields.length === 1 ? "" : "s"} · Edit on the left or click directly on the page`);
       }
     } catch (err) {
       showToast(err.message, true);
@@ -413,8 +413,8 @@
     el.wbBgColor.value = field.bg_color || "#ffffff";
     el.wbAlign.value = field.align || "left";
     el.wbResetPos.hidden = !field.moved;
-    const alignLabel = field.align === "right" ? "右对齐" : field.align === "center" ? "居中" : "左对齐";
-    const ocrLabel = field.is_ocr ? " · 图片识别" : "";
+    const alignLabel = field.align === "right" ? "Right" : field.align === "center" ? "Center" : "Left";
+    const ocrLabel = field.is_ocr ? " · OCR" : "";
     el.wbFieldBadge.textContent = `#${field.order} · ${alignLabel}${ocrLabel}`;
     el.stageHintBar.hidden = true;
     el.excelFormatBar.hidden = false;
@@ -572,25 +572,25 @@
 
   function buildFieldMetaHtml(f) {
     let badges = "";
-    if (f.edited) badges += '<span class="field-badge edited">已改</span>';
-    if (f.moved) badges += '<span class="field-badge moved">已移动</span>';
-    if (f.shifted) badges += '<span class="field-badge shifted">已顺移</span>';
+    if (f.edited) badges += '<span class="field-badge edited">Edited</span>';
+    if (f.moved) badges += '<span class="field-badge moved">Moved</span>';
+    if (f.shifted) badges += '<span class="field-badge shifted">Shifted</span>';
     return `${badges}<span>#${f.order} · ${f.id}</span>`;
   }
 
   function renderFieldsSidebar() {
     const total = state.fields.length;
-    el.fieldsCountPill.textContent = `${total} 字段`;
+    el.fieldsCountPill.textContent = `${total} field${total === 1 ? "" : "s"}`;
 
     if (!state.doc.has_doc) {
       el.fieldsList.innerHTML =
-        '<div class="fields-empty">导入文档后，系统会自动拆解每页的可编辑文字字段并列在此处。</div>';
+        '<div class="fields-empty">Import a document to automatically detect editable text fields on each page.</div>';
       return;
     }
 
     if (total === 0) {
       el.fieldsList.innerHTML =
-        '<div class="fields-empty">当前页未识别到文字字段。<br/><br/>如果是手写体或特殊底纹图片，可点击顶部「页面与标注」使用「涂白遮罩」+「新增文字」覆盖修改。</div>';
+        '<div class="fields-empty">No editable text fields detected on this page.<br/><br/>For handwritten or complex textured images, open Pages &amp; Tools and use Whiteout + Add Text.</div>';
       return;
     }
 
@@ -605,7 +605,7 @@
       : state.fields;
 
     if (!filtered.length) {
-      el.fieldsList.innerHTML = '<div class="fields-empty">没有匹配该搜索词的字段</div>';
+      el.fieldsList.innerHTML = '<div class="fields-empty">No fields match this search query</div>';
       return;
     }
 
@@ -635,7 +635,7 @@
       else inp.rows = Math.min(4, Math.max(2, f.text.split("\n").length));
       inp.className = "field-card-input";
       inp.value = f.text;
-      inp.placeholder = "留空则抹除此字段文字";
+      inp.placeholder = "Leave empty to erase this field";
 
       inp.addEventListener("focus", () => {
         setActiveFieldHighlight(f.id, true, false);
@@ -655,7 +655,7 @@
       btnDec.type = "button";
       btnDec.className = "fc-style-btn";
       btnDec.textContent = "A−";
-      btnDec.title = "缩小字号 −0.5pt（Shift −2pt）";
+      btnDec.title = "Decrease font size −0.5pt (Shift −2pt)";
       btnDec.onclick = (ev) => {
         const cur = state.fields.find((x) => x.id === f.id) || f;
         const step = ev.shiftKey ? 2.0 : 0.5;
@@ -671,7 +671,7 @@
       btnInc.type = "button";
       btnInc.className = "fc-style-btn";
       btnInc.textContent = "A+";
-      btnInc.title = "放大字号 +0.5pt（Shift +2pt）";
+      btnInc.title = "Increase font size +0.5pt (Shift +2pt)";
       btnInc.onclick = (ev) => {
         const cur = state.fields.find((x) => x.id === f.id) || f;
         const step = ev.shiftKey ? 2.0 : 0.5;
@@ -684,7 +684,7 @@
       btnB.className = "fc-style-btn" + (f.is_bold ? " active" : "");
       btnB.dataset.fcBold = "1";
       btnB.innerHTML = "<strong>B</strong>";
-      btnB.title = "切换加粗";
+      btnB.title = "Toggle bold";
       btnB.onclick = () => {
         const cur = state.fields.find((x) => x.id === f.id) || f;
         applyActiveFieldStyle({ bold: !cur.is_bold });
@@ -695,7 +695,7 @@
       btnI.className = "fc-style-btn" + (f.is_italic ? " active" : "");
       btnI.dataset.fcItalic = "1";
       btnI.innerHTML = "<em>I</em>";
-      btnI.title = "切换斜体";
+      btnI.title = "Toggle italic";
       btnI.onclick = () => {
         const cur = state.fields.find((x) => x.id === f.id) || f;
         applyActiveFieldStyle({ italic: !cur.is_italic });
@@ -704,13 +704,13 @@
       const btnMatch = document.createElement("button");
       btnMatch.type = "button";
       btnMatch.className = "fc-style-btn match-btn";
-      btnMatch.textContent = "匹配邻行";
-      btnMatch.title = "一键复制最近邻行的字号、粗细与颜色";
+      btnMatch.textContent = "Match Row";
+      btnMatch.title = "Copy font size, weight, and color from the nearest row";
       btnMatch.onclick = () => {
         const cur = state.fields.find((x) => x.id === f.id) || f;
         const nb = findNearestNeighborField(cur);
         if (!nb) {
-          showToast("当前页没有可供匹配的邻行字段", true);
+          showToast("No neighboring fields available on this page", true);
           return;
         }
         applyActiveFieldStyle({
@@ -720,7 +720,7 @@
           font_family: nb.font_family || "auto",
           color: nb.color || "#161922",
         });
-        showToast(`已匹配邻行「${nb.label}」(${nb.font_size}pt${nb.is_bold ? " 粗体" : ""})`);
+        showToast(`Matched row "${nb.label}" (${nb.font_size}pt${nb.is_bold ? " bold" : ""})`);
       };
 
       styleRow.append(btnDec, sizeLbl, btnInc, btnB, btnI, btnMatch);
@@ -767,7 +767,7 @@
         (f.shifted ? " shifted" : "") +
         (f.id === state.activeFieldId ? " active" : "");
       hotspot.dataset.fieldId = f.id;
-      hotspot.title = "单击直接改数字/文字（Option/Alt + 拖动可微调位置）";
+      hotspot.title = "Click to edit text/numbers (Option/Alt + drag to nudge position)";
       hotspot.style.left = `${x0 * s - 2}px`;
       hotspot.style.top = `${y0 * s - 1}px`;
       hotspot.style.width = `${boxW + 4}px`;
@@ -866,7 +866,7 @@
       bestX = {
         dist: dPageMid,
         x0: pageMidX - fw / 2,
-        guide: { axis: "x", pos: pageMidX, label: "页面居中" },
+        guide: { axis: "x", pos: pageMidX, label: "Page Center" },
       };
     }
 
@@ -878,11 +878,11 @@
       const obaseY = other.origin?.[1] ?? oy1 - other.font_size * 0.2;
 
       const xCandidates = [
-        [Math.abs(rawX0 - ox0), ox0, ox0, "左对齐"],
-        [Math.abs(rawX1 - ox1), ox1 - fw, ox1, "右对齐"],
-        [Math.abs(rawCx - ocx), ocx - fw / 2, ocx, "居中对齐"],
-        [Math.abs(rawX1 - (ox0 - 4)), ox0 - 4 - fw, ox0 - 2, "紧贴左缘"],
-        [Math.abs(rawX0 - (ox1 + 4)), ox1 + 4, ox1 + 2, "紧贴右缘"],
+        [Math.abs(rawX0 - ox0), ox0, ox0, "Align Left"],
+        [Math.abs(rawX1 - ox1), ox1 - fw, ox1, "Align Right"],
+        [Math.abs(rawCx - ocx), ocx - fw / 2, ocx, "Align Center"],
+        [Math.abs(rawX1 - (ox0 - 4)), ox0 - 4 - fw, ox0 - 2, "Snap Left"],
+        [Math.abs(rawX0 - (ox1 + 4)), ox1 + 4, ox1 + 2, "Snap Right"],
       ];
       for (const [d, candX0, gPos, lbl] of xCandidates) {
         if (d < bestX.dist) {
@@ -891,10 +891,10 @@
       }
 
       const yCandidates = [
-        [Math.abs(rawBaseY - obaseY), obaseY - baseOffY, obaseY, "同基线"],
-        [Math.abs(rawY0 - oy0), oy0, oy0, "顶对齐"],
-        [Math.abs(rawY1 - oy1), oy1 - fh, oy1, "底对齐"],
-        [Math.abs(rawCy - ocy), ocy - fh / 2, ocy, "垂直居中"],
+        [Math.abs(rawBaseY - obaseY), obaseY - baseOffY, obaseY, "Baseline"],
+        [Math.abs(rawY0 - oy0), oy0, oy0, "Align Top"],
+        [Math.abs(rawY1 - oy1), oy1 - fh, oy1, "Align Bottom"],
+        [Math.abs(rawCy - ocy), ocy - fh / 2, ocy, "Center Y"],
       ];
       for (const [d, candY0, gPos, lbl] of yCandidates) {
         if (d < bestY.dist) {
@@ -1044,7 +1044,7 @@
           },
           false
         );
-        showToast("已移动并磁吸对齐");
+        showToast("Moved and snapped to guide");
       }
     };
 
@@ -1269,7 +1269,7 @@
     };
     closeWysiwygEditor();
     await commitFieldUpdate(field.id, updates, false);
-    showToast(newTextValue.trim() ? "已保存并自动防重叠重排" : "已抹除此字段");
+    showToast(newTextValue.trim() ? "Saved with auto-reflow alignment" : "Field erased");
   }
 
   // Search Highlights & Vector Overlays
@@ -1436,7 +1436,7 @@
         } else {
           const div = document.createElement("div");
           div.className = "overlay-text-content";
-          div.textContent = item.text || "双击输入文字";
+          div.textContent = item.text || "Double-click to type";
           div.style.fontSize = `${(item.fontSize || 14) * s}px`;
           div.style.color = item.color || "#161922";
           div.style.fontWeight = item.bold ? "700" : "400";
@@ -1783,17 +1783,17 @@
     renderInspector();
 
     const hints = {
-      select: "移动标注模式 · 点击新添加的标注可拖拽移动、缩放或按 Delete 删除",
-      "edit-text": "选字改字模式 · 改左侧列表或直接点右侧纸面，加长文字自动防重叠挪位",
-      text: "文字工具 · 在纸面点击或框选区域添加新文字块",
-      redact: "遮罩工具 · 在纸面拖出矩形块遮盖内容",
-      highlight: "高亮工具 · 在纸面拖动添加荧光笔高亮",
-      draw: "画笔工具 · 按住鼠标在纸面自由绘制",
-      shape: "图形工具 · 选择图形类型后在纸面拖出",
-      signature: "签名工具 · 新建手写签名或放置已保存签名",
-      stamp: "印章工具 · 选择印章或自定义文字后点击盖章",
+      select: "Move / Select mode · Drag or resize added annotations, or press Delete to remove",
+      "edit-text": "Edit Text mode · Edit in the left sidebar or click any box on the page",
+      text: "Text tool · Click or drag on the page to add a new text box",
+      redact: "Whiteout tool · Drag a rectangle to cover existing content",
+      highlight: "Highlight tool · Drag across content to highlight it",
+      draw: "Freehand tool · Hold and drag to draw on the page",
+      shape: "Shapes tool · Pick a shape type, then drag on the page",
+      signature: "Signature tool · Draw a new signature or place a saved one",
+      stamp: "Stamp tool · Pick a preset or enter custom text to stamp the page",
     };
-    setStatus(hints[toolName] || "就绪");
+    setStatus(hints[toolName] || "Ready");
   }
 
   function placeImageOverlay(dataUrl, natW, natH, typeName = "image") {
@@ -1835,10 +1835,10 @@
     ctx.strokeRect(6, 6, w - 12, h - 12);
     ctx.lineWidth = 1.2;
     ctx.strokeRect(11, 11, w - 22, h - 22);
-    ctx.font = '700 32px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    ctx.font = '700 26px "Inter", "Liberation Sans", "Arial", "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text || "已审", w / 2, h / 2 + 2, w - 34);
+    ctx.fillText(text || "APPROVED", w / 2, h / 2 + 2, w - 34);
     return { dataUrl: canvas.toDataURL("image/png"), w: 132, h: 50 };
   }
 
@@ -1868,12 +1868,12 @@
 
     if (selected) {
       const h = document.createElement("h3");
-      h.textContent = "已选中标注属性";
+      h.textContent = "Selected Annotation";
       box.appendChild(h);
 
       if (selected.type === "text") {
         box.appendChild(
-          makeField("文字内容", "textarea", selected.text, (v) => {
+          makeField("Text Content", "textarea", selected.text, (v) => {
             selected.text = v;
             renderOverlays();
           })
@@ -1881,18 +1881,18 @@
         const row1 = document.createElement("div");
         row1.className = "field-row";
         row1.appendChild(
-          makeNumberField("字号 (pt)", selected.fontSize || 14, 8, 96, 1, (v) => {
+          makeNumberField("Font Size (pt)", selected.fontSize || 14, 8, 96, 1, (v) => {
             selected.fontSize = v;
             renderOverlays();
           })
         );
         row1.appendChild(
           makeSelectField(
-            "字体",
+            "Font",
             selected.fontFamily || "sans",
             [
-              ["sans", "华文黑体"],
-              ["serif", "标准印刷体"],
+              ["sans", "Sans-serif"],
+              ["serif", "Serif"],
             ],
             (v) => {
               selected.fontFamily = v;
@@ -1902,47 +1902,47 @@
         );
         box.appendChild(row1);
         box.appendChild(
-          makeColorField("文字颜色", selected.color || "#161922", (v) => {
+          makeColorField("Text Color", selected.color || "#161922", (v) => {
             selected.color = v;
             renderOverlays();
           })
         );
         box.appendChild(
-          makeCheckboxField("加粗文字", !!selected.bold, (v) => {
+          makeCheckboxField("Bold Text", !!selected.bold, (v) => {
             selected.bold = v;
             renderOverlays();
           })
         );
         box.appendChild(
-          makeCheckboxField("白色背景底框", selected.bgColor === "#ffffff", (v) => {
+          makeCheckboxField("White Background Box", selected.bgColor === "#ffffff", (v) => {
             selected.bgColor = v ? "#ffffff" : "transparent";
             renderOverlays();
           })
         );
       } else if (["highlight", "rect", "ellipse", "line", "arrow", "path"].includes(selected.type)) {
         box.appendChild(
-          makeColorField("主颜色", selected.color || "#e06c4e", (v) => {
+          makeColorField("Primary Color", selected.color || "#e06c4e", (v) => {
             selected.color = v;
             renderOverlays();
           })
         );
         if (selected.type !== "highlight") {
           box.appendChild(
-            makeNumberField("线宽 (pt)", selected.strokeWidth || 2.2, 0.5, 16, 0.5, (v) => {
+            makeNumberField("Stroke Width (pt)", selected.strokeWidth || 2.2, 0.5, 16, 0.5, (v) => {
               selected.strokeWidth = v;
               renderOverlays();
             })
           );
         }
         box.appendChild(
-          makeRangeField("不透明度", selected.opacity ?? 1, 0.1, 1, 0.05, (v) => {
+          makeRangeField("Opacity", selected.opacity ?? 1, 0.1, 1, 0.05, (v) => {
             selected.opacity = v;
             renderOverlays();
           })
         );
       } else if (selected.type === "redact") {
         box.appendChild(
-          makeColorField("遮罩颜色", selected.fillColor || "#ffffff", (v) => {
+          makeColorField("Cover Color", selected.fillColor || "#ffffff", (v) => {
             selected.fillColor = v;
             renderOverlays();
           })
@@ -1950,13 +1950,13 @@
       } else {
         const note = document.createElement("p");
         note.className = "muted-note";
-        note.textContent = "在纸面拖拽移动或拖动右下角缩放大小。";
+        note.textContent = "Drag on the page to move, or drag the bottom-right corner to resize.";
         box.appendChild(note);
       }
 
       const delBtn = document.createElement("button");
       delBtn.className = "btn btn-danger-ghost btn-block";
-      delBtn.textContent = "删除此标注";
+      delBtn.textContent = "Delete Annotation";
       delBtn.onclick = deleteSelectedItem;
       box.appendChild(delBtn);
       return;
@@ -1965,34 +1965,34 @@
     const t = state.tool;
     const h = document.createElement("h3");
     if (t === "text") {
-      h.textContent = "新增文字设置";
+      h.textContent = "Add Text Settings";
       box.appendChild(h);
-      box.appendChild(makeNumberField("字号 (pt)", state.toolConfig.textFontSize, 8, 72, 1, (v) => (state.toolConfig.textFontSize = v)));
+      box.appendChild(makeNumberField("Font Size (pt)", state.toolConfig.textFontSize, 8, 72, 1, (v) => (state.toolConfig.textFontSize = v)));
       box.appendChild(
-        makeSelectField("字体", state.toolConfig.textFontFamily, [["sans", "华文黑体"], ["serif", "标准印刷体"]], (v) => (state.toolConfig.textFontFamily = v))
+        makeSelectField("Font", state.toolConfig.textFontFamily, [["sans", "Sans-serif"], ["serif", "Serif"]], (v) => (state.toolConfig.textFontFamily = v))
       );
-      box.appendChild(makeColorField("颜色", state.toolConfig.textColor, (v) => (state.toolConfig.textColor = v)));
-      box.appendChild(makeCheckboxField("白色底框", state.toolConfig.textBgColor === "#ffffff", (v) => (state.toolConfig.textBgColor = v ? "#ffffff" : "transparent")));
+      box.appendChild(makeColorField("Color", state.toolConfig.textColor, (v) => (state.toolConfig.textColor = v)));
+      box.appendChild(makeCheckboxField("White Background", state.toolConfig.textBgColor === "#ffffff", (v) => (state.toolConfig.textBgColor = v ? "#ffffff" : "transparent")));
     } else if (t === "redact") {
-      h.textContent = "遮罩块设置";
+      h.textContent = "Whiteout Settings";
       box.appendChild(h);
-      box.appendChild(makeColorField("填充色", state.toolConfig.redactColor, (v) => (state.toolConfig.redactColor = v)));
+      box.appendChild(makeColorField("Fill Color", state.toolConfig.redactColor, (v) => (state.toolConfig.redactColor = v)));
     } else if (t === "highlight") {
-      h.textContent = "荧光笔设置";
+      h.textContent = "Highlighter Settings";
       box.appendChild(h);
-      box.appendChild(makeColorField("高亮色", state.toolConfig.highlightColor, (v) => (state.toolConfig.highlightColor = v)));
-      box.appendChild(makeRangeField("透明度", state.toolConfig.highlightOpacity, 0.15, 0.7, 0.05, (v) => (state.toolConfig.highlightOpacity = v)));
+      box.appendChild(makeColorField("Highlight Color", state.toolConfig.highlightColor, (v) => (state.toolConfig.highlightColor = v)));
+      box.appendChild(makeRangeField("Opacity", state.toolConfig.highlightOpacity, 0.15, 0.7, 0.05, (v) => (state.toolConfig.highlightOpacity = v)));
     } else if (t === "draw") {
-      h.textContent = "自由画笔设置";
+      h.textContent = "Freehand Settings";
       box.appendChild(h);
-      box.appendChild(makeColorField("笔迹颜色", state.toolConfig.drawColor, (v) => (state.toolConfig.drawColor = v)));
-      box.appendChild(makeNumberField("线宽 (pt)", state.toolConfig.drawWidth, 1, 16, 0.5, (v) => (state.toolConfig.drawWidth = v)));
+      box.appendChild(makeColorField("Stroke Color", state.toolConfig.drawColor, (v) => (state.toolConfig.drawColor = v)));
+      box.appendChild(makeNumberField("Stroke Width (pt)", state.toolConfig.drawWidth, 1, 16, 0.5, (v) => (state.toolConfig.drawWidth = v)));
     } else if (t === "shape") {
-      h.textContent = "几何图形类型";
+      h.textContent = "Shape Type";
       box.appendChild(h);
       const grid = document.createElement("div");
       grid.className = "pill-grid";
-      [["rect", "矩形"], ["ellipse", "椭圆"], ["arrow", "箭头"], ["line", "直线"]].forEach(([k, label]) => {
+      [["rect", "Rectangle"], ["ellipse", "Ellipse"], ["arrow", "Arrow"], ["line", "Line"]].forEach(([k, label]) => {
         const b = document.createElement("button");
         b.className = "pill-btn" + (state.shapeKind === k ? " active" : "");
         b.textContent = label;
@@ -2003,14 +2003,14 @@
         grid.appendChild(b);
       });
       box.appendChild(grid);
-      box.appendChild(makeColorField("线条色", state.toolConfig.shapeColor, (v) => (state.toolConfig.shapeColor = v)));
-      box.appendChild(makeNumberField("线宽", state.toolConfig.shapeWidth, 0.5, 14, 0.5, (v) => (state.toolConfig.shapeWidth = v)));
+      box.appendChild(makeColorField("Stroke Color", state.toolConfig.shapeColor, (v) => (state.toolConfig.shapeColor = v)));
+      box.appendChild(makeNumberField("Stroke Width", state.toolConfig.shapeWidth, 0.5, 14, 0.5, (v) => (state.toolConfig.shapeWidth = v)));
     } else if (t === "signature") {
-      h.textContent = "手写签名库";
+      h.textContent = "Saved Signatures";
       box.appendChild(h);
       const newBtn = document.createElement("button");
       newBtn.className = "btn btn-coral btn-block";
-      newBtn.textContent = "+ 绘制手写签名";
+      newBtn.textContent = "+ Draw Signature";
       newBtn.disabled = !state.doc.has_doc;
       newBtn.onclick = openSignatureModal;
       box.appendChild(newBtn);
@@ -2023,7 +2023,7 @@
         acts.className = "btn-group";
         const useBtn = document.createElement("button");
         useBtn.className = "btn btn-dark btn-sm";
-        useBtn.textContent = "放置";
+        useBtn.textContent = "Place";
         useBtn.disabled = !state.doc.has_doc;
         useBtn.onclick = () => placeImageOverlay(sig.dataUrl, sig.w, sig.h, "signature");
         const rmBtn = document.createElement("button");
@@ -2039,11 +2039,11 @@
         box.appendChild(row);
       });
     } else if (t === "stamp") {
-      h.textContent = "中文印章";
+      h.textContent = "Stamp";
       box.appendChild(h);
       const grid = document.createElement("div");
       grid.className = "pill-grid";
-      ["已审核", "机密", "草稿", "通过", "作废", "加急"].forEach((txt) => {
+      ["APPROVED", "CONFIDENTIAL", "DRAFT", "PASSED", "VOID", "URGENT"].forEach((txt) => {
         const b = document.createElement("button");
         b.className = "pill-btn" + (state.toolConfig.stampText === txt ? " active" : "");
         b.textContent = txt;
@@ -2054,11 +2054,11 @@
         grid.appendChild(b);
       });
       box.appendChild(grid);
-      box.appendChild(makeField("自定义文字", "input", state.toolConfig.stampText, (v) => (state.toolConfig.stampText = v)));
-      box.appendChild(makeColorField("印章色", state.toolConfig.stampColor, (v) => (state.toolConfig.stampColor = v)));
+      box.appendChild(makeField("Custom Text", "input", state.toolConfig.stampText, (v) => (state.toolConfig.stampText = v)));
+      box.appendChild(makeColorField("Stamp Color", state.toolConfig.stampColor, (v) => (state.toolConfig.stampColor = v)));
       const placeBtn = document.createElement("button");
       placeBtn.className = "btn btn-coral btn-block";
-      placeBtn.textContent = "盖章到当前页";
+      placeBtn.textContent = "Place Stamp on Page";
       placeBtn.disabled = !state.doc.has_doc;
       placeBtn.onclick = () => {
         const { dataUrl, w, h: sh } = makeStampDataUrl(state.toolConfig.stampText, state.toolConfig.stampColor);
@@ -2066,11 +2066,11 @@
       };
       box.appendChild(placeBtn);
     } else {
-      h.textContent = "编辑提示";
+      h.textContent = "Editing Tip";
       box.appendChild(h);
       const p = document.createElement("p");
       p.className = "muted-note";
-      p.textContent = "当前处于「选字改字」模式。在左侧输入或直接点击纸面虚线框即可实时改字，加长文字会自动推开同行与下方文字避免重叠。";
+      p.textContent = "You are in Edit Text mode. Edit in the left sidebar or click any dashed box on the page to modify text in place with automatic anti-overlap reflow.";
       box.appendChild(p);
     }
   }
@@ -2174,7 +2174,7 @@
   // Thumbnails & Page Management
   function renderThumbnails() {
     if (!state.doc.has_doc || !state.doc.pages.length) {
-      el.thumbList.innerHTML = '<div class="empty-sidebar">暂无页面</div>';
+      el.thumbList.innerHTML = '<div class="empty-sidebar">No pages</div>';
       return;
     }
     el.thumbList.innerHTML = "";
@@ -2192,13 +2192,13 @@
       const footer = document.createElement("div");
       footer.className = "thumb-footer";
       const num = document.createElement("span");
-      num.textContent = `第 ${idx + 1} 页`;
+      num.textContent = `Page ${idx + 1}`;
       const acts = document.createElement("div");
       acts.className = "thumb-actions";
 
       const btnRot = document.createElement("button");
       btnRot.className = "thumb-act-btn";
-      btnRot.title = "旋转 90°";
+      btnRot.title = "Rotate 90°";
       btnRot.textContent = "↻";
       btnRot.onclick = (e) => {
         e.stopPropagation();
@@ -2207,7 +2207,7 @@
 
       const btnDup = document.createElement("button");
       btnDup.className = "thumb-act-btn";
-      btnDup.title = "复制";
+      btnDup.title = "Duplicate";
       btnDup.textContent = "⧉";
       btnDup.onclick = (e) => {
         e.stopPropagation();
@@ -2216,7 +2216,7 @@
 
       const btnDel = document.createElement("button");
       btnDel.className = "thumb-act-btn del";
-      btnDel.title = "删除";
+      btnDel.title = "Delete";
       btnDel.textContent = "✕";
       btnDel.onclick = (e) => {
         e.stopPropagation();
@@ -2259,7 +2259,7 @@
           });
           state.currentPage = idx;
           applyDocState(res.doc, true);
-          showToast("页面顺序已调整");
+          showToast("Page order updated");
         } catch (err) {
           showToast(err.message, true);
         }
@@ -2290,7 +2290,7 @@
         body: JSON.stringify({ delta }),
       });
       applyDocState(res.doc, true);
-      showToast(`已旋转第 ${idx + 1} 页`);
+      showToast(`Rotated page ${idx + 1}`);
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2306,7 +2306,7 @@
       });
       state.currentPage = idx + 1;
       applyDocState(res.doc, true);
-      showToast(`已复制第 ${idx + 1} 页`);
+      showToast(`Duplicated page ${idx + 1}`);
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2320,7 +2320,7 @@
         state.currentPage = Math.max(0, res.doc.page_count - 1);
       }
       applyDocState(res.doc, true);
-      showToast(`已删除第 ${idx + 1} 页`);
+      showToast(`Deleted page ${idx + 1}`);
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2336,7 +2336,7 @@
       });
       state.currentPage += 1;
       applyDocState(res.doc, true);
-      showToast("已插入空白 A4 页");
+      showToast("Inserted blank A4 page");
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2352,12 +2352,12 @@
       const res = await apiJson("/api/doc/new", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: "新建文档.pdf" }),
+        body: JSON.stringify({ filename: "Untitled.pdf" }),
       });
       state.currentPage = 0;
       applyDocState(res.doc, false);
       fitCanvasWidth();
-      showToast("已新建空白 A4 文档");
+      showToast("Created new blank A4 document");
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2374,9 +2374,9 @@
         body: JSON.stringify(parsed),
       });
       applyDocState(res.doc, true);
-      showToast(`已导入 JSON 并更新 ${res.updated_count} 个字段`);
+      showToast(`Imported JSON and updated ${res.updated_count} field${res.updated_count === 1 ? "" : "s"}`);
     } catch (err) {
-      showToast("JSON 导入失败：" + err.message, true);
+      showToast("JSON import failed: " + err.message, true);
     }
   }
 
@@ -2389,8 +2389,8 @@
       if (window.pywebview?.api?.save_json) {
         const res = await window.pywebview.api.save_json({ filename: outName });
         if (res?.cancelled) return;
-        if (!res?.ok) throw new Error(res?.error || "保存 JSON 失败");
-        showToast(`已保存 JSON：${res.path}`);
+        if (!res?.ok) throw new Error(res?.error || "Failed to save JSON");
+        showToast(`Saved JSON: ${res.path}`);
         return;
       }
 
@@ -2404,7 +2404,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast("已导出字段 JSON 数据");
+      showToast("Exported field JSON data");
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2417,7 +2417,7 @@
     // Handle single dropped JSON file directly if doc is open
     if (allFiles.length === 1 && allFiles[0].name.toLowerCase().endsWith(".json")) {
       if (!state.doc.has_doc) {
-        showToast("请先导入主 PDF 或模板文档，再导入 JSON 数据", true);
+        showToast("Please import a PDF or template document before importing JSON data", true);
         return;
       }
       await importJsonFile(allFiles[0]);
@@ -2442,7 +2442,7 @@
       for (let i = 0; i < docFiles.length; i++) {
         const f = docFiles[i];
         const actualMode = mode === "open" && i === 0 ? "open" : "insert";
-        setStatus(`正在导入 (${i + 1}/${docFiles.length}): ${f.name}…`);
+        setStatus(`Importing (${i + 1}/${docFiles.length}): ${f.name}…`);
         const url = `/api/doc/import?filename=${encodeURIComponent(f.name)}&mode=${actualMode}&page_size=${pageSize}`;
         const res = await apiJson(url, { method: "POST", body: f });
         lastDoc = res.doc;
@@ -2461,20 +2461,20 @@
           const ocrCount = state.fields.length;
           showToast(
             ocrCount > 0
-              ? `已导入图片 ${docFiles[0].name}（自动识别 ${ocrCount} 处可编辑文字，单击即可改）`
-              : `已导入图片 ${docFiles[0].name}（未识别到文字，可用右侧“新增文字”标注）`
+              ? `Imported image ${docFiles[0].name} (detected ${ocrCount} editable field${ocrCount === 1 ? "" : "s"})`
+              : `Imported image ${docFiles[0].name} (no text detected; use Add Text on the right drawer)`
           );
         } else {
           showToast(
             docFiles.length > 1
-              ? `已合并导入 ${docFiles.length} 个文件（共 ${lastDoc.page_count} 页）`
-              : `已导入 ${docFiles[0].name}`
+              ? `Merged and imported ${docFiles.length} files (${lastDoc.page_count} pages)`
+              : `Imported ${docFiles[0].name}`
           );
         }
       }
     } catch (err) {
       showToast(err.message, true);
-      setStatus("导入失败：" + err.message);
+      setStatus("Import failed: " + err.message);
     }
   }
 
@@ -2500,7 +2500,7 @@
       try {
         const res = await apiJson("/api/doc/undo", { method: "POST", body: "{}" });
         applyDocState(res.doc, true);
-        showToast("已撤销上一步操作");
+        showToast("Undid last action");
       } catch (err) {
         showToast(err.message, true);
       }
@@ -2521,7 +2521,7 @@
       try {
         const res = await apiJson("/api/doc/redo", { method: "POST", body: "{}" });
         applyDocState(res.doc, true);
-        showToast("已重做操作");
+        showToast("Redid action");
       } catch (err) {
         showToast(err.message, true);
       }
@@ -2532,7 +2532,7 @@
     if (!state.doc.has_doc) return;
     const norm = fmt === "jpg" ? "jpg" : "png";
     try {
-      setStatus(`正在生成并导出 ${norm.toUpperCase()} 图片…`);
+      setStatus(`Generating and exporting ${norm.toUpperCase()} image…`);
       const rawName = el.exportFilenameInput.value.trim() || state.doc.filename || "exported";
       const stem = rawName.replace(/\.(pdf|png|jpe?g|webp|bmp)$/i, "") || "exported";
       const filename = `${stem}.${norm}`;
@@ -2545,12 +2545,12 @@
           filename,
         });
         if (res?.cancelled) {
-          setStatus("已取消导出");
+          setStatus("Export cancelled");
           return;
         }
-        if (!res?.ok) throw new Error(res?.error || `导出 ${norm.toUpperCase()} 失败`);
-        showToast(`已保存 ${norm.toUpperCase()} 图片`);
-        setStatus(`已导出至：${res.path}`);
+        if (!res?.ok) throw new Error(res?.error || `Failed to export ${norm.toUpperCase()}`);
+        showToast(`Saved ${norm.toUpperCase()} image`);
+        setStatus(`Exported to: ${res.path}`);
         return;
       }
 
@@ -2566,7 +2566,7 @@
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "导出图片失败");
+        throw new Error(err.error || "Image export failed");
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -2577,18 +2577,18 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`${norm.toUpperCase()} 图片导出成功`);
-      setStatus(`已导出当前页为 ${norm.toUpperCase()} 图片`);
+      showToast(`${norm.toUpperCase()} image exported`);
+      setStatus(`Exported current page as ${norm.toUpperCase()}`);
     } catch (err) {
       showToast(err.message, true);
-      setStatus("导出失败：" + err.message);
+      setStatus("Export failed: " + err.message);
     }
   }
 
   async function exportPdf(pageRange = "") {
     if (!state.doc.has_doc) return;
     try {
-      setStatus("正在生成并导出 PDF…");
+      setStatus("Generating and exporting PDF…");
       const rawName = el.exportFilenameInput.value.trim() || state.doc.filename || "exported.pdf";
       const filename = rawName.toLowerCase().endsWith(".pdf") ? rawName : `${rawName}.pdf`;
 
@@ -2599,12 +2599,12 @@
           filename,
         });
         if (res?.cancelled) {
-          setStatus("已取消导出");
+          setStatus("Export cancelled");
           return;
         }
-        if (!res?.ok) throw new Error(res?.error || "导出 PDF 失败");
-        showToast("PDF 已保存");
-        setStatus(`已导出至：${res.path}`);
+        if (!res?.ok) throw new Error(res?.error || "PDF export failed");
+        showToast("PDF saved");
+        setStatus(`Exported to: ${res.path}`);
         return;
       }
 
@@ -2619,7 +2619,7 @@
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "导出失败");
+        throw new Error(err.error || "Export failed");
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -2630,11 +2630,11 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast("PDF 导出成功");
-      setStatus("已导出标准 PDF");
+      showToast("PDF exported");
+      setStatus("Exported PDF document");
     } catch (err) {
       showToast(err.message, true);
-      setStatus("导出失败：" + err.message);
+      setStatus("Export failed: " + err.message);
     }
   }
 
@@ -2655,12 +2655,12 @@
       });
       state.searchHits = {};
       el.searchResultsList.innerHTML = "";
-      el.searchSummary.textContent = `共找到 ${res.total_matches} 处匹配（分布在 ${res.results.length} 页）`;
+      el.searchSummary.textContent = `Found ${res.total_matches} match${res.total_matches === 1 ? "" : "es"} across ${res.results.length} page${res.results.length === 1 ? "" : "s"}`;
       res.results.forEach((r) => {
         state.searchHits[r.page_index] = r.rects;
         const item = document.createElement("div");
         item.className = "search-hit-item";
-        item.innerHTML = `<span>第 ${r.page_index + 1} 页</span><strong>${r.count} 处</strong>`;
+        item.innerHTML = `<span>Page ${r.page_index + 1}</span><strong>${r.count} match${r.count === 1 ? "" : "es"}</strong>`;
         item.onclick = () => goToPage(r.page_index);
         el.searchResultsList.appendChild(item);
       });
@@ -2721,7 +2721,7 @@
   el.btnCancelSigModal.onclick = () => (el.signatureModal.hidden = true);
   el.btnSavePlaceSig.onclick = () => {
     if (!sigHasInk) {
-      showToast("请先在画板写下签名", true);
+      showToast("Please draw a signature first", true);
       return;
     }
     const dataUrl = el.sigCanvas.toDataURL("image/png");
@@ -2757,7 +2757,7 @@
       });
       el.watermarkModal.hidden = true;
       applyDocState(res.doc, true);
-      showToast("水印已应用");
+      showToast("Watermark applied");
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2797,7 +2797,7 @@
       else if (m === "new-blank") createNewBlankDoc();
       else if (m === "image-overlay") {
         if (!state.doc.has_doc) {
-          showToast("请先导入或新建主文档", true);
+          showToast("Please import or create a document first", true);
           return;
         }
         el.fileInputImageOverlay.click();
@@ -2828,7 +2828,7 @@
         body: "{}",
       });
       applyDocState(res.doc, true, res.fields);
-      showToast("已恢复当前页原始文字与排版");
+      showToast("Restored original text and layout for this page");
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2919,7 +2919,7 @@
   el.btnSqbEdit.onclick = () => {
     const sel = state.activeSelection;
     if (!sel || !sel.seg) {
-      showToast("跨字段多段文字暂不支持合并修改，请点击单段修改或复制", true);
+      showToast("Editing across multiple fields at once is not supported; edit or copy one field at a time", true);
       return;
     }
     openWysiwygEditor(sel.seg, [sel.start, sel.end]);
@@ -2927,23 +2927,23 @@
   el.btnSqbErase.onclick = async () => {
     const sel = state.activeSelection;
     if (!sel || !sel.seg) {
-      showToast("请选中单个字段内的文字进行抹除", true);
+      showToast("Select text within a single field to erase", true);
       return;
     }
     const field = sel.seg;
     const remaining = field.text.slice(0, sel.start) + field.text.slice(sel.end);
     hideSelectionQuickBar();
     await commitFieldUpdate(field.id, { text: remaining }, false);
-    showToast("已抹除选中文字");
+    showToast("Erased selected text");
   };
   el.btnSqbCopy.onclick = async () => {
     const txt = state.activeSelection?.text || window.getSelection()?.toString() || "";
     if (!txt) return;
     try {
       await navigator.clipboard.writeText(txt);
-      showToast("已复制选中文字");
+      showToast("Copied selected text");
     } catch {
-      showToast("复制失败，请使用 ⌘C", true);
+      showToast("Copy failed, please use Cmd/Ctrl+C", true);
     }
     hideSelectionQuickBar();
   };
@@ -3026,7 +3026,7 @@
     const cur = state.fields.find((f) => f.id === targetId);
     const nb = findNearestNeighborField(cur);
     if (!nb) {
-      showToast("当前页没有可供匹配的邻行字段", true);
+      showToast("No neighboring fields available on this page", true);
       return;
     }
     applyActiveFieldStyle(
@@ -3039,18 +3039,18 @@
       },
       !!state.editingField
     );
-    showToast(`已匹配邻行「${nb.label}」(${nb.font_size}pt${nb.is_bold ? " 粗体" : ""})`);
+    showToast(`Matched row "${nb.label}" (${nb.font_size}pt${nb.is_bold ? " bold" : ""})`);
   };
   el.wbApply.onclick = () => {
     if (state.editingField) submitWysiwygEdit(el.wysiwygInput.value);
-    else showToast("当前样式已实时生效");
+    else showToast("Style applied");
   };
   el.wbResetPos.onclick = async () => {
     const targetId = state.editingField?.id || state.activeFieldId;
     if (!targetId) return;
     if (state.editingField) closeWysiwygEditor();
     await commitFieldUpdate(targetId, { offset_x: 0, offset_y: 0 }, false);
-    showToast("已恢复字段原始位置");
+    showToast("Restored original field position");
   };
   el.wbErase.onclick = async () => {
     if (state.editingField) {
@@ -3059,7 +3059,7 @@
     }
     if (!state.activeFieldId) return;
     await commitFieldUpdate(state.activeFieldId, { text: "" }, false);
-    showToast("已抹除此字段");
+    showToast("Field erased");
   };
   el.wbCancel.onclick = closeWysiwygEditor;
 

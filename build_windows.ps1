@@ -1,19 +1,19 @@
 ﻿$ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-$AppName = "纸砚PDF-Windows-x64"
+$AppName = "ZhiyanPDF-Windows-x64"
 
-Write-Host "==> [1/4] 准备独立打包虚拟环境..."
+Write-Host "==> [1/4] Preparing isolated build virtual environment..."
 if (-not (Test-Path ".venv-build")) {
     python -m venv .venv-build
 }
 .\.venv-build\Scripts\python.exe -m pip install --upgrade pip -q
 .\.venv-build\Scripts\pip.exe install -r requirements-desktop.txt -q
 
-Write-Host "==> [2/4] 生成应用图标..."
+Write-Host "==> [2/4] Generating application icons..."
 .\.venv-build\Scripts\python.exe scripts\generate_icons.py
 
-Write-Host "==> [3/4] 使用 PyInstaller 构建单文件 EXE..."
+Write-Host "==> [3/4] Building single-file EXE with PyInstaller..."
 if (Test-Path "build") { Remove-Item -Recurse -Force "build" }
 if (Test-Path "dist\$AppName.exe") { Remove-Item -Force "dist\$AppName.exe" }
 
@@ -28,11 +28,11 @@ if (Test-Path "dist\$AppName.exe") { Remove-Item -Force "dist\$AppName.exe" }
     --collect-all webview `
     desktop_app.py
 
-Write-Host "==> [4/4] 执行冻结二进制自检..."
+Write-Host "==> [4/4] Running frozen binary smoke test..."
 $proc = Start-Process -FilePath ".\dist\$AppName.exe" -ArgumentList "--smoke-test" -Wait -PassThru -NoNewWindow
 if ($proc.ExitCode -ne 0) {
-    throw "自检失败，退出码：$($proc.ExitCode)"
+    throw "Smoke test failed with exit code: $($proc.ExitCode)"
 }
 
-Write-Host "打包完成：dist\$AppName.exe"
+Write-Host "Build complete: dist\$AppName.exe"
 Get-Item "dist\$AppName.exe" | Select-Object Name, Length
