@@ -1,4 +1,7 @@
 .venv-build/
+.venv/
+.env
+*.log
 build/
 dist/
 __pycache__/

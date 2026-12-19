@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 import threading
 import urllib.request
@@ -132,7 +133,10 @@ class DesktopBridge:
 
 def run_smoke_test() -> int:
     """Headless self-check for frozen binaries: static serving, CJK import, reflow edit, and PDF export."""
-    import fitz
+    try:
+        import pymupdf as fitz
+    except ImportError:
+        import fitz
 
     srv, port = server.create_ephemeral_server("127.0.0.1")
     t = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -180,7 +184,11 @@ def run_smoke_test() -> int:
         im = _Image.new("RGB", (680, 220), "white")
         dr = _Draw.Draw(im)
         font_obj = None
-        for fp in ("/System/Library/Fonts/Supplemental/Arial.ttf", "C:\\Windows\\Fonts\\arial.ttf"):
+        for fp in (
+            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            "C:\\Windows\\Fonts\\arial.ttf",
+        ):
             if os.path.isfile(fp):
                 try:
                     font_obj = _Font.truetype(fp, 34)
@@ -198,7 +206,7 @@ def run_smoke_test() -> int:
         assert st == 200 and json.loads(imp_img)["ok"]
         _, img_f_raw = req("/api/doc/page/0/fields")
         img_fields = json.loads(img_f_raw)["fields"]
-        if sys.platform == "darwin":
+        if sys.platform == "darwin" or shutil.which("tesseract"):
             assert len(img_fields) >= 1 and any(f.get("is_ocr") for f in img_fields), f"OCR 未识别测试图片文字: {img_fields!r}"
         if img_fields:
             ocr_target = img_fields[-1]

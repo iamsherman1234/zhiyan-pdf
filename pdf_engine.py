@@ -16,7 +16,10 @@ import threading
 import uuid
 from typing import Any
 
-import fitz
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
@@ -2342,6 +2345,23 @@ class PDFDocumentSession:
         self.field_overrides: dict[str, dict[str, dict[str, Any]]] = {}
         self.undo_stack: list[tuple[bytes, list[str], dict[str, bytes], dict[str, dict[str, dict[str, Any]]]]] = []
         self.redo_stack: list[tuple[bytes, list[str], dict[str, bytes], dict[str, dict[str, dict[str, Any]]]]] = []
+
+    def close(self) -> None:
+        with self.lock:
+            if self.doc is not None:
+                try:
+                    self.doc.close()
+                except Exception:
+                    pass
+                self.doc = None
+            self.filename = ""
+            self.page_ids.clear()
+            self.base_pages.clear()
+            self.base_fields.clear()
+            self.base_font_buffers.clear()
+            self.field_overrides.clear()
+            self.undo_stack.clear()
+            self.redo_stack.clear()
 
     def _ensure_doc(self) -> fitz.Document:
         if self.doc is None:

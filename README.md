@@ -113,3 +113,31 @@ python3 server.py --port 8765
   .\build_windows.ps1
   ```
 - **GitHub Actions 云端自动打包**：仓库已配置 `.github/workflows/build-release.yml`，推送 `v*` 标签或手动触发 `workflow_dispatch` 即可同时构建 macOS `.dmg` 与 Windows `.exe`。
+
+### Linux 服务器 / PM2 / Cloudflare Tunnel 部署
+
+无桌面 Linux 服务器（Ubuntu 24.04 x86_64 / ARM64）仅需安装轻量服务端依赖，无需 `pywebview` / `pyinstaller`：
+
+```bash
+# 安装中文字体与离线 Tesseract OCR（简体/繁体/英文）
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+  fonts-noto-cjk fonts-wqy-zenhei tesseract-ocr tesseract-ocr-chi-sim tesseract-ocr-chi-tra
+sudo fc-cache -f
+
+# 创建虚拟环境并安装服务端依赖
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-server.txt
+
+# 运行自检（含中文导入、重排导出与 OCR）
+.venv/bin/python desktop_app.py --smoke-test
+
+# 使用 PM2 启动与持久化
+pm2 start ecosystem.config.cjs
+pm2 save
+```
+
+- **健康检查**：`GET /health` 返回 `{"ok": true, "status": "healthy"}`（始终免认证，便于探针与反向代理检测）。
+- **多浏览器会话隔离**：`server.py` 默认启用按浏览器隔离的 `zhiyan_sid` HttpOnly 会话（可通过 `--single-session` 关闭，或通过 `ZHIYAN_MAX_SESSIONS` / `ZHIYAN_SESSION_TTL` 调整上限与空闲回收时间）。
+- **可选访问令牌**：设置环境变量 `ZHIYAN_AUTH_TOKEN`（或 `--auth-token`）后，除 `/health` 外的所有请求需通过 `Authorization: Bearer <token>`、HTTP Basic Auth、`?token=<token>` 或已签名的 `zhiyan_auth` Cookie 访问。
+- **Cloudflare Tunnel**：在 `cloudflared` ingress 规则中将域名转发至 `http://127.0.0.1:8765` 即可通过 HTTPS 访问。
